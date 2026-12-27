@@ -1,0 +1,68 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import pinoHttp from 'pino-http';
+import swaggerUi from 'swagger-ui-express';
+import { env } from './config/env.js';
+import { logger } from './lib/logger.js';
+import { prisma } from './lib/db.js';
+import { apiLimiter } from './middleware/rateLimit.js';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { openApiSpec } from './docs/openapi.js';
+import { authRouter } from './modules/auth/routes.js';
+import { usersRouter } from './modules/users/routes.js';
+import { catalogRouter } from './modules/catalog/routes.js';
+import { sellersRouter } from './modules/sellers/routes.js';
+import { cartRouter } from './modules/cart/routes.js';
+import { checkoutRouter } from './modules/checkout/routes.js';
+import { ordersRouter } from './modules/orders/routes.js';
+import { paymentsRouter } from './modules/payments/routes.js';
+import { adminRouter } from './modules/admin/routes.js';
+import { uploadsRouter } from './modules/uploads/routes.js';
+
+export function createApp() {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(helmet({ contentSecurityPolicy: env.isProd ? undefined : false }));
+  app.use(
+    cors({
+      origin: env.corsOrigin.split(',').map((value) => value.trim()),
+      credentials: true,
+    }),
+  );
+  app.use(
+    express.json({
+      limit: '1mb',
+      verify: (req, _res, buf) => {
+        req.rawBody = buf.toString('utf8');
+      },
+    }),
+  );
+  app.use(pinoHttp({ logger, autoLogging: !env.isTest }));
+  app.use(apiLimiter);
+
+  app.get('/health', async (_req, res) => {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ ok: true, service: 'sabeel-api' });
+  });
+
+  app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
+  app.get('/docs.json', (_req, res) => res.json(openApiSpec));
+
+  app.use('/uploads', express.static(env.storageLocalDir));
+
+  app.use('/api/v1/auth', authRouter);
+  app.use('/api/v1/users', usersRouter);
+  app.use('/api/v1', catalogRouter);
+  app.use('/api/v1/sellers', sellersRouter);
+  app.use('/api/v1/cart', cartRouter);
+  app.use('/api/v1/checkout', checkoutRouter);
+  app.use('/api/v1/orders', ordersRouter);
+  app.use('/api/v1/payments', paymentsRouter);
+  app.use('/api/v1/admin', adminRouter);
+  app.use('/api/v1/uploads', uploadsRouter);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+  return app;
+}
