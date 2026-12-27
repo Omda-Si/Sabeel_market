@@ -1,0 +1,32 @@
+{
+  "name": "sabeel-market",
+  "private": true,
+  "description": "Sabeel Market — Arabic-first halal social-impact marketplace",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c green,cyan \"npm run dev -w @sabeel/api\" \"npm run dev -w @sabeel/web\"",
+    "start": "concurrently -n api,web -c green,cyan \"npm run start -w @sabeel/api\" \"npm run start -w @sabeel/web\"",
+    "worker": "npm run worker -w @sabeel/api",
+    "lint": "npm run lint -w @sabeel/api && npm run lint -w @sabeel/web",
+    "test:e2e": "npm run test:e2e -w @sabeel/web",
+    "smoke": "node apps/api/scripts/smoke.js",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test -w @sabeel/api",
+    "db:generate": "npm run db:generate -w @sabeel/api",
+    "db:migrate": "npm run db:migrate -w @sabeel/api",
+    "db:migrate:deploy": "npm run db:migrate:deploy -w @sabeel/api",
+    "db:seed": "npm run db:seed -w @sabeel/api",
+    "db:reset": "npm run db:reset -w @sabeel/api"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "prettier": "^3.4.2"
+  }
+}

@@ -1,0 +1,484 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  BUYER
+  SELLER
+  NGO
+  ADMIN
+}
+
+enum SellerType {
+  FAMILY
+  NGO
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum VatStatus {
+  UNREGISTERED
+  REGISTERED
+}
+
+enum ProductStatus {
+  DRAFT
+  IN_REVIEW
+  LIVE
+  REJECTED
+  ARCHIVED
+}
+
+enum StorefrontStatus {
+  DRAFT
+  LIVE
+  HIDDEN
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  CANCELLED
+  COMPLETED
+}
+
+enum SellerOrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PayoutStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FAILED
+}
+
+enum LedgerAccountType {
+  PLATFORM
+  SELLER
+}
+
+enum LedgerEntryType {
+  SALE
+  COMMISSION
+  SHIPPING
+  REFUND
+  PAYOUT
+}
+
+enum ShipmentStatus {
+  PENDING
+  LABEL_CREATED
+  IN_TRANSIT
+  DELIVERED
+  FAILED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  SUBMITTED
+  FAILED
+}
+
+model User {
+  id        String     @id @default(cuid())
+  phone     String     @unique
+  name      String?
+  locale    String     @default("ar")
+  roles     UserRole[] @default([BUYER])
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  addresses     Address[]
+  refreshTokens RefreshToken[]
+  seller        Seller?
+  carts         Cart[]
+  orders        Order[]
+  auditLogs     AuditLog[]
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model OtpChallenge {
+  id         String   @id @default(cuid())
+  phone      String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int      @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime @default(now())
+
+  @@index([phone, createdAt])
+}
+
+model Address {
+  id              String   @id @default(cuid())
+  userId          String
+  label           String?
+  recipientName   String
+  phone           String
+  nationalAddress String?
+  city            String
+  district        String?
+  street          String
+  building        String?
+  postalCode      String?
+  latitude        Float?
+  longitude       Float?
+  isDefault       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders          Order[]
+
+  @@index([userId])
+}
+
+model Seller {
+  id                     String             @id @default(cuid())
+  ownerUserId            String             @unique
+  type                   SellerType
+  verificationStatus     VerificationStatus @default(PENDING)
+  verificationNote       String?
+  commissionBps          Int                @default(1000)
+  payoutIban             String?
+  vatStatus              VatStatus          @default(UNREGISTERED)
+  vatNumber              String?
+  providerSubMerchantId  String?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  owner       User              @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  storefront  Storefront?
+  ngoProfile  NgoProfile?
+  documents   SellerDocument[]
+  sellerOrders SellerOrder[]
+  payouts     Payout[]
+  ledger      LedgerEntry[]
+}
+
+model SellerDocument {
+  id         String   @id @default(cuid())
+  sellerId   String
+  kind       String
+  storageKey String
+  createdAt  DateTime @default(now())
+  seller     Seller   @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+}
+
+model Storefront {
+  id        String           @id @default(cuid())
+  sellerId  String           @unique
+  slug      String           @unique
+  nameAr    String
+  nameEn    String
+  storyAr   String?
+  storyEn   String?
+  logoKey   String?
+  bannerKey String?
+  status    StorefrontStatus @default(DRAFT)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  seller  Seller            @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  causes  StorefrontCause[]
+  products Product[]
+}
+
+model NgoProfile {
+  id                  String  @id @default(cuid())
+  sellerId            String  @unique
+  registrationNumber  String
+  seller              Seller  @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+}
+
+model ImpactCause {
+  id      String @id @default(cuid())
+  slug    String @unique
+  labelAr String
+  labelEn String
+
+  storefronts StorefrontCause[]
+  products    Product[]
+}
+
+model StorefrontCause {
+  storefrontId String
+  causeId      String
+  storefront   Storefront  @relation(fields: [storefrontId], references: [id], onDelete: Cascade)
+  cause        ImpactCause @relation(fields: [causeId], references: [id], onDelete: Cascade)
+
+  @@id([storefrontId, causeId])
+}
+
+model Category {
+  id       String  @id @default(cuid())
+  parentId String?
+  slug     String  @unique
+  nameAr   String
+  nameEn   String
+  sortOrder Int    @default(0)
+
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryTree")
+  products Product[]
+}
+
+model Product {
+  id             String        @id @default(cuid())
+  storefrontId   String
+  categoryId     String
+  causeId        String?
+  slug           String        @unique
+  titleAr        String
+  titleEn        String
+  descriptionAr  String
+  descriptionEn  String
+  storyAr        String?
+  storyEn        String?
+  status         ProductStatus @default(DRAFT)
+  halalReviewNote String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  storefront Storefront       @relation(fields: [storefrontId], references: [id], onDelete: Cascade)
+  category   Category         @relation(fields: [categoryId], references: [id])
+  cause      ImpactCause?     @relation(fields: [causeId], references: [id])
+  variants   ProductVariant[]
+  images     ProductImage[]
+
+  @@index([status, categoryId])
+  @@index([storefrontId])
+  @@index([causeId])
+}
+
+model ProductVariant {
+  id           String  @id @default(cuid())
+  productId    String
+  sku          String  @unique
+  options      Json    @default("{}")
+  priceHalalas Int
+  stock        Int     @default(0)
+  isDefault    Boolean @default(false)
+
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+}
+
+model ProductImage {
+  id         String @id @default(cuid())
+  productId  String
+  storageKey String
+  altAr      String?
+  altEn      String?
+  sortOrder  Int    @default(0)
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Cart {
+  id         String   @id @default(cuid())
+  userId     String?
+  guestToken String?  @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items      CartItem[]
+
+  @@index([userId])
+}
+
+model CartItem {
+  id        String @id @default(cuid())
+  cartId    String
+  variantId String
+  quantity  Int
+  cart      Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variant   ProductVariant @relation(fields: [variantId], references: [id])
+
+  @@unique([cartId, variantId])
+}
+
+model Order {
+  id                 String        @id @default(cuid())
+  buyerId            String
+  addressId          String?
+  addressSnapshot    Json
+  status             OrderStatus   @default(PENDING_PAYMENT)
+  itemsSubtotalHalalas Int
+  shippingHalalas    Int
+  vatHalalas         Int
+  grandTotalHalalas  Int
+  currency           String        @default("SAR")
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  buyer        User          @relation(fields: [buyerId], references: [id])
+  address      Address?      @relation(fields: [addressId], references: [id])
+  sellerOrders SellerOrder[]
+  payments     Payment[]
+  invoices     Invoice[]
+}
+
+model SellerOrder {
+  id                   String            @id @default(cuid())
+  orderId              String
+  sellerId             String
+  status               SellerOrderStatus @default(PENDING)
+  subtotalHalalas      Int
+  commissionBps        Int
+  commissionHalalas    Int
+  sellerNetHalalas     Int
+  shippingHalalas      Int
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  seller    Seller      @relation(fields: [sellerId], references: [id])
+  items     OrderItem[]
+  shipment  Shipment?
+  invoices  Invoice[]
+
+  @@index([sellerId, status])
+}
+
+model OrderItem {
+  id             String @id @default(cuid())
+  sellerOrderId  String
+  variantId      String?
+  productTitleAr String
+  productTitleEn String
+  sku            String
+  options        Json
+  unitPriceHalalas Int
+  quantity       Int
+  sellerOrder    SellerOrder     @relation(fields: [sellerOrderId], references: [id], onDelete: Cascade)
+  variant        ProductVariant? @relation(fields: [variantId], references: [id])
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  orderId         String
+  provider        String
+  method          String?
+  amountHalalas   Int
+  status          PaymentStatus @default(PENDING)
+  providerRef     String?
+  checkoutUrl     String?
+  rawPayload      Json?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  order           Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([providerRef])
+}
+
+model PaymentWebhookEvent {
+  id          String   @id @default(cuid())
+  provider    String
+  eventId     String
+  payload     Json
+  processedAt DateTime @default(now())
+
+  @@unique([provider, eventId])
+}
+
+model Payout {
+  id            String       @id @default(cuid())
+  sellerId      String
+  amountHalalas Int
+  status        PayoutStatus @default(PENDING)
+  providerRef   String?
+  periodStart   DateTime?
+  periodEnd     DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  seller        Seller       @relation(fields: [sellerId], references: [id])
+}
+
+model LedgerEntry {
+  id            String            @id @default(cuid())
+  accountType   LedgerAccountType
+  sellerId      String?
+  type          LedgerEntryType
+  amountHalalas Int
+  referenceType String
+  referenceId   String
+  note          String?
+  createdAt     DateTime          @default(now())
+  seller        Seller?           @relation(fields: [sellerId], references: [id])
+
+  @@index([sellerId, createdAt])
+  @@index([referenceType, referenceId])
+}
+
+model Shipment {
+  id             String         @id @default(cuid())
+  sellerOrderId  String         @unique
+  courier        String
+  trackingNumber String?
+  status         ShipmentStatus @default(PENDING)
+  labelUrl       String?
+  events         Json           @default("[]")
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  sellerOrder    SellerOrder    @relation(fields: [sellerOrderId], references: [id], onDelete: Cascade)
+}
+
+model Invoice {
+  id            String        @id @default(cuid())
+  orderId       String?
+  sellerOrderId String?
+  kind          String
+  status        InvoiceStatus @default(DRAFT)
+  zatcaUuid     String?
+  payload       Json?
+  createdAt     DateTime      @default(now())
+  order         Order?        @relation(fields: [orderId], references: [id])
+  sellerOrder   SellerOrder?  @relation(fields: [sellerOrderId], references: [id])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  adminUserId String
+  action     String
+  targetType String
+  targetId   String
+  meta       Json?
+  createdAt  DateTime @default(now())
+  admin      User     @relation(fields: [adminUserId], references: [id])
+
+  @@index([createdAt])
+}
