@@ -10,10 +10,12 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w @sabeel/api",
-    "start": "npm run start -w @sabeel/api",
+    "dev": "concurrently -n api,web -c green,cyan \"npm run dev -w @sabeel/api\" \"npm run dev -w @sabeel/web\"",
+    "start": "concurrently -n api,web -c green,cyan \"npm run start -w @sabeel/api\" \"npm run start -w @sabeel/web\"",
     "worker": "npm run worker -w @sabeel/api",
-    "lint": "npm run lint -w @sabeel/api",
+    "lint": "npm run lint -w @sabeel/api && npm run lint -w @sabeel/web",
+    "test:e2e": "npm run test:e2e -w @sabeel/web",
+    "smoke": "node apps/api/scripts/smoke.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm run test -w @sabeel/api",
@@ -24,6 +26,7 @@
     "db:reset": "npm run db:reset -w @sabeel/api"
   },
   "devDependencies": {
+    "concurrently": "^10.1.0",
     "prettier": "^3.4.2"
   }
 }

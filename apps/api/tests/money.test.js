@@ -18,6 +18,11 @@ describe('money helpers', () => {
     expect(sellerNetHalalas(20000, 1200)).toBe(17600);
   });
 
+  it('rounds commission to the nearest halala', () => {
+    expect(commissionHalalas(3333, 1200)).toBe(400);
+    expect(commissionHalalas(1, 1000)).toBe(0);
+  });
+
   it('splits a multi-seller cart and totals checkout', () => {
     const splits = splitCartBySeller([
       { sellerId: 's1', commissionBps: 0, unitPriceHalalas: 10000, quantity: 1 },

@@ -90,6 +90,39 @@ catalogRouter.get(
 );
 
 catalogRouter.get(
+  '/storefronts',
+  asyncHandler(async (req, res) => {
+    const storefronts = await prisma.storefront.findMany({
+      where: {
+        status: 'LIVE',
+        seller: {
+          verificationStatus: 'APPROVED',
+          ...(req.query.sellerType ? { type: req.query.sellerType } : {}),
+        },
+      },
+      include: {
+        seller: true,
+        causes: { include: { cause: true } },
+        products: { where: { status: 'LIVE' }, take: 1, include: { images: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    res.json({
+      data: storefronts.map((storefront) => ({
+        id: storefront.id,
+        slug: storefront.slug,
+        nameAr: storefront.nameAr,
+        nameEn: storefront.nameEn,
+        storyAr: storefront.storyAr,
+        storyEn: storefront.storyEn,
+        sellerType: storefront.seller.type,
+        causes: storefront.causes.map((row) => row.cause),
+      })),
+    });
+  }),
+);
+
+catalogRouter.get(
   '/storefronts/:slug',
   asyncHandler(async (req, res) => {
     const storefront = await prisma.storefront.findUnique({
@@ -159,31 +192,45 @@ catalogRouter.get(
       };
     }
 
-    const orderBy =
-      req.query.sort === 'newest' || !req.query.sort
-        ? { createdAt: 'desc' }
-        : { createdAt: 'desc' };
+    const sort = req.query.sort || 'newest';
+    let products;
+    let total;
 
-    const [total, products] = await Promise.all([
+    if (sort === 'price_asc' || sort === 'price_desc') {
+      const all = await prisma.product.findMany({
+        where,
+        include: productInclude,
+      });
+      const serialized = all
+        .map((product) => serializeProduct(product))
+        .sort((a, b) =>
+          sort === 'price_asc'
+            ? a.minPriceHalalas - b.minPriceHalalas
+            : b.minPriceHalalas - a.minPriceHalalas,
+        );
+      total = serialized.length;
+      products = serialized.slice(skip, skip + limit);
+      res.json(paginated(products, { page, limit, total }));
+      return;
+    }
+
+    [total, products] = await Promise.all([
       prisma.product.count({ where }),
       prisma.product.findMany({
         where,
         include: productInclude,
         skip,
         take: limit,
-        orderBy,
+        orderBy: { createdAt: 'desc' },
       }),
     ]);
 
-    let data = products.map((product) => serializeProduct(product));
-    if (req.query.sort === 'price_asc') {
-      data = data.sort((a, b) => a.minPriceHalalas - b.minPriceHalalas);
-    }
-    if (req.query.sort === 'price_desc') {
-      data = data.sort((a, b) => b.minPriceHalalas - a.minPriceHalalas);
-    }
-
-    res.json(paginated(data, { page, limit, total }));
+    res.json(
+      paginated(
+        products.map((product) => serializeProduct(product)),
+        { page, limit, total },
+      ),
+    );
   }),
 );
 
@@ -314,17 +361,36 @@ catalogRouter.patch(
 
     const updated = await prisma.$transaction(async (tx) => {
       if (req.body.variants) {
-        await tx.productVariant.deleteMany({ where: { productId: product.id } });
-        await tx.productVariant.createMany({
-          data: req.body.variants.map((variant, index) => ({
-            productId: product.id,
-            sku: variant.sku,
+        const existing = await tx.productVariant.findMany({ where: { productId: product.id } });
+        const incomingSkus = new Set(req.body.variants.map((variant) => variant.sku));
+        for (const variant of existing) {
+          if (!incomingSkus.has(variant.sku)) {
+            const [cartCount, orderCount] = await Promise.all([
+              tx.cartItem.count({ where: { variantId: variant.id } }),
+              tx.orderItem.count({ where: { variantId: variant.id } }),
+            ]);
+            if (cartCount || orderCount) {
+              throw badRequest(`Variant ${variant.sku} is in use and cannot be removed`);
+            }
+            await tx.productVariant.delete({ where: { id: variant.id } });
+          }
+        }
+        for (const [index, variant] of req.body.variants.entries()) {
+          const current = existing.find((row) => row.sku === variant.sku);
+          const data = {
             options: variant.options || {},
             priceHalalas: variant.priceHalalas,
             stock: variant.stock,
             isDefault: variant.isDefault ?? index === 0,
-          })),
-        });
+          };
+          if (current) {
+            await tx.productVariant.update({ where: { id: current.id }, data });
+          } else {
+            await tx.productVariant.create({
+              data: { productId: product.id, sku: variant.sku, ...data },
+            });
+          }
+        }
       }
       if (req.body.images) {
         await tx.productImage.deleteMany({ where: { productId: product.id } });

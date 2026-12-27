@@ -1,7 +1,7 @@
 import rateLimit from 'express-rate-limit';
 import { env } from '../config/env.js';
 
-const skipInTest = () => env.isTest;
+const skipInTest = () => env.isTest && process.env.RATE_LIMIT_ENABLED !== 'true';
 
 export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -17,6 +17,7 @@ export const otpRequestLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   skip: skipInTest,
+  keyGenerator: (req) => `${req.ip}:${req.body?.phone || 'unknown'}`,
   message: { error: { code: 'RATE_LIMITED', message: 'Too many OTP requests. Try again later.' } },
 });
 

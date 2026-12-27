@@ -180,6 +180,28 @@ async function main() {
           data: { stock: product.stock, priceHalalas: product.priceHalalas },
         });
       }
+
+      if (product.image) {
+        const existingImage = await prisma.productImage.findFirst({
+          where: { productId: saved.id },
+        });
+        if (!existingImage) {
+          await prisma.productImage.create({
+            data: {
+              productId: saved.id,
+              storageKey: product.image,
+              altAr: product.titleAr,
+              altEn: product.titleEn,
+              sortOrder: 0,
+            },
+          });
+        } else {
+          await prisma.productImage.update({
+            where: { id: existingImage.id },
+            data: { storageKey: product.image },
+          });
+        }
+      }
     }
   }
 
@@ -210,6 +232,8 @@ async function main() {
         priceHalalas: 28900,
         stock: 12,
         options: { color: 'black', size: 'M' },
+        image:
+          'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=80',
       },
       {
         slug: 'embroidered-prayer-set',
@@ -224,6 +248,8 @@ async function main() {
         storyEn: 'Umm Abdullah learned the embroidery from her mother.',
         priceHalalas: 15900,
         stock: 20,
+        image:
+          'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=80',
       },
     ],
   });
@@ -254,6 +280,8 @@ async function main() {
         storyEn: 'The wood is sourced from small local workshops.',
         priceHalalas: 17500,
         stock: 8,
+        image:
+          'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=1200&q=80',
       },
     ],
   });
@@ -285,6 +313,8 @@ async function main() {
         storyEn: 'Sales support rehabilitation and art sessions for participants.',
         priceHalalas: 9900,
         stock: 30,
+        image:
+          'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1200&q=80',
       },
       {
         slug: 'sanad-scented-oil',
@@ -299,6 +329,8 @@ async function main() {
         storyEn: 'Bottling happens in an inclusive workshop.',
         priceHalalas: 6500,
         stock: 25,
+        image:
+          'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=1200&q=80',
       },
     ],
   });

@@ -136,24 +136,62 @@ export async function handleProviderWebhook({ headers, body, rawBody }) {
     throw error;
   }
 
-  const payment = await prisma.payment.findFirst({
-    where: {
-      OR: [{ providerRef: parsed.paymentRef }, { id: body.paymentId }],
-    },
-  });
-  if (!payment) throw notFound('Payment not found');
+  try {
+    const payment = await prisma.payment.findFirst({
+      where: {
+        OR: [{ providerRef: parsed.paymentRef }, { id: body.paymentId }],
+      },
+    });
+    if (!payment) throw notFound('Payment not found');
 
-  if (parsed.amountHalalas && parsed.amountHalalas !== payment.amountHalalas) {
-    throw badRequest('Webhook amount does not match payment');
-  }
+    if (parsed.amountHalalas && parsed.amountHalalas !== payment.amountHalalas) {
+      throw badRequest('Webhook amount does not match payment');
+    }
 
-  if (parsed.status === 'PAID' || parsed.status === 'paid') {
-    await markPaymentPaid({ payment, providerPayload: body });
-  } else if (parsed.status === 'FAILED') {
-    await prisma.payment.update({ where: { id: payment.id }, data: { status: 'FAILED' } });
+    if (parsed.status === 'PAID' || parsed.status === 'paid') {
+      await markPaymentPaid({ payment, providerPayload: body });
+    } else if (parsed.status === 'FAILED') {
+      await markPaymentFailed({ payment, providerPayload: body });
+    }
+  } catch (error) {
+    await prisma.paymentWebhookEvent.deleteMany({
+      where: { provider: provider.name, eventId: String(parsed.eventId) },
+    });
+    throw error;
   }
 
   return { ok: true, duplicate: false };
+}
+
+export async function markPaymentFailed({ payment, providerPayload }) {
+  if (payment.status === 'PAID' || payment.status === 'FAILED') {
+    return payment;
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.payment.update({
+      where: { id: payment.id },
+      data: { status: 'FAILED', rawPayload: providerPayload || undefined },
+    });
+    const order = await tx.order.update({
+      where: { id: payment.orderId },
+      data: { status: 'CANCELLED' },
+      include: { sellerOrders: { include: { items: true } } },
+    });
+    for (const sellerOrder of order.sellerOrders) {
+      await tx.sellerOrder.update({
+        where: { id: sellerOrder.id },
+        data: { status: 'CANCELLED' },
+      });
+      for (const item of sellerOrder.items) {
+        if (!item.variantId) continue;
+        await tx.productVariant.update({
+          where: { id: item.variantId },
+          data: { stock: { increment: item.quantity } },
+        });
+      }
+    }
+  });
 }
 
 export async function completeMockPayment(paymentId) {

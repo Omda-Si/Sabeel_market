@@ -144,8 +144,9 @@ sellersRouter.get(
       }),
     ]);
     const availableHalalas = ledger.reduce((sum, entry) => {
+      if (entry.accountType !== 'SELLER') return sum;
       if (entry.type === 'SALE' || entry.type === 'SHIPPING') return sum + entry.amountHalalas;
-      if (entry.type === 'COMMISSION' || entry.type === 'PAYOUT' || entry.type === 'REFUND') {
+      if (entry.type === 'PAYOUT' || entry.type === 'REFUND') {
         return sum - Math.abs(entry.amountHalalas);
       }
       return sum;

@@ -6,7 +6,7 @@
 
 Sabeel Market is an Arabic-first, halal, social-impact marketplace for Saudi Arabia. Productive families and NGOs sell through their own storefronts. Buyers can shop by impact cause, read each seller’s story, and check out once even when a cart contains items from several sellers.
 
-This repository currently contains the **JavaScript backend MVP**. The website (`apps/web`) is the next step and can consume this API directly.
+This repository contains a **plain JavaScript** backend in `apps/api` and an Arabic-first Next.js website in `apps/web`.
 
 ## Overview
 
@@ -37,7 +37,14 @@ The Year 1 pilot is planned for Medina, Makkah, and Riyadh.
 - Local signed-upload flow for product and document files
 - Admin moderation, orders, payout runs, and audit log
 - OpenAPI docs at `/docs`
-- Seed data for the future website
+- Seed data with bilingual catalog content and product photography
+
+### Website MVP
+
+- Arabic-first Next.js storefront with English/LTR toggle
+- Home, catalog, product, storefront, cart, checkout, orders, and OTP login
+- Seller apply flow, dashboard, and product create/edit with image upload
+- Admin seller verification, product moderation, orders, and payouts
 
 ### Still stubbed or later
 
@@ -73,16 +80,17 @@ Money is stored as integer **halalas** (1 SAR = 100 halalas). Catalog prices are
 | Jobs           | BullMQ + Redis when `REDIS_URL` is set; otherwise jobs are skipped and request-path side effects still run |
 | Docs           | OpenAPI + Swagger UI at `/docs`                                                                            |
 | Local services | Docker Compose for Postgres and Redis                                                                      |
-| Tests          | Vitest + Supertest                                                                                         |
+| Website        | Next.js App Router in JavaScript                                                                           |
+| Tests          | Vitest + Supertest for the API, Playwright for key website flows                                           |
 
 ## Architecture
 
-One API serves the future buyer site, seller tools, and admin panel.
+One API serves the buyer site, seller tools, and admin screens.
 
 ```text
 apps/
   api/          Express API, Prisma schema, seed, worker, tests
-  web/          Next.js website (next step)
+  web/          Next.js website: buyer, seller, and admin
 packages/       Shared packages can be added later
 ```
 
@@ -151,10 +159,15 @@ npm install
 npm run db:generate
 npm run db:migrate
 npm run db:seed
+cp apps/web/.env.example apps/web/.env.local
 npm run dev
 ```
 
-The API listens on [http://localhost:4000](http://localhost:4000). Docs: [http://localhost:4000/docs](http://localhost:4000/docs).
+`npm run dev` starts the API and the website together.
+
+- Website: [http://localhost:3000](http://localhost:3000)
+- API: [http://localhost:4000](http://localhost:4000)
+- Docs: [http://localhost:4000/docs](http://localhost:4000/docs)
 
 Optional worker:
 
@@ -228,10 +241,13 @@ Create a test database, then:
 createdb sabeel_test
 DATABASE_URL=postgresql://sabeel:sabeel@127.0.0.1:5432/sabeel_test npm run db:migrate:deploy
 DATABASE_URL=postgresql://sabeel:sabeel@127.0.0.1:5432/sabeel_test npm test
+npm run smoke
 npm run lint
+npx playwright install chromium
+npm run test:e2e
 ```
 
-CI runs lint and tests against a Postgres service.
+CI runs lint, API tests, and Playwright flows against a Postgres service.
 
 ## Environment variables
 
@@ -266,7 +282,7 @@ Copy `.env.example`. Names only are committed. Use separate secrets for local, s
 
 ### MVP
 
-- [ ] Arabic-first buyer web with RTL and categories
+- [x] Arabic-first buyer web with RTL and categories
 - [x] Phone OTP login
 - [x] Seller onboarding and admin verification
 - [x] Storefronts for families and NGOs
@@ -281,7 +297,7 @@ Copy `.env.example`. Names only are committed. Use separate secrets for local, s
 
 ### Next
 
-Build `apps/web` against this API: Arabic-first catalog, storefronts, cart, checkout, seller tools, and admin screens.
+Connect live Moyasar, shipping, SMS, and WhatsApp credentials, then continue the pilot.
 
 ## License
 

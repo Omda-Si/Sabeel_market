@@ -59,11 +59,20 @@ async function mergeGuestCart(userCartId, guestToken) {
     include: { items: true },
   });
   if (!guestCart) return;
+  const userCart = await prisma.cart.findUnique({
+    where: { id: userCartId },
+    include: { items: true },
+  });
   for (const item of guestCart.items) {
+    const variant = await prisma.productVariant.findUnique({ where: { id: item.variantId } });
+    if (!variant) continue;
+    const existing = userCart.items.find((row) => row.variantId === item.variantId);
+    const nextQuantity = Math.min(variant.stock, (existing?.quantity || 0) + item.quantity);
+    if (nextQuantity <= 0) continue;
     await prisma.cartItem.upsert({
       where: { cartId_variantId: { cartId: userCartId, variantId: item.variantId } },
-      update: { quantity: { increment: item.quantity } },
-      create: { cartId: userCartId, variantId: item.variantId, quantity: item.quantity },
+      update: { quantity: nextQuantity },
+      create: { cartId: userCartId, variantId: item.variantId, quantity: nextQuantity },
     });
   }
   await prisma.cart.delete({ where: { id: guestCart.id } });
@@ -117,11 +126,13 @@ export async function addCartItem(cart, { variantId, quantity }) {
   if (variant.product.storefront.seller.verificationStatus !== 'APPROVED') {
     throw badRequest('Seller is not available');
   }
-  if (quantity > variant.stock) throw badRequest('Not enough stock');
+  const existing = cart.items.find((item) => item.variantId === variantId);
+  const nextQuantity = (existing?.quantity || 0) + quantity;
+  if (nextQuantity > variant.stock) throw badRequest('Not enough stock');
 
   await prisma.cartItem.upsert({
     where: { cartId_variantId: { cartId: cart.id, variantId } },
-    update: { quantity: { increment: quantity } },
+    update: { quantity: nextQuantity },
     create: { cartId: cart.id, variantId, quantity },
   });
 

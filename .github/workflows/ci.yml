@@ -47,3 +47,15 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npm run db:seed
+        env:
+          DATABASE_URL: postgresql://sabeel:sabeel@localhost:5432/sabeel_test
+      - run: npm run test:e2e
+        env:
+          NODE_ENV: development
+          DATABASE_URL: postgresql://sabeel:sabeel@localhost:5432/sabeel_test
+          OTP_DEV_CODE: '123456'
+          NEXT_PUBLIC_API_URL: http://localhost:4000
+          CORS_ORIGIN: http://localhost:3000

@@ -1,0 +1,169 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { api, t } from '@/lib/api';
+import { useLocale } from './Providers';
+
+export function ProductForm({ product }) {
+  const { locale } = useLocale();
+  const router = useRouter();
+  const [categories, setCategories] = useState([]);
+  const [causes, setCauses] = useState([]);
+  const [error, setError] = useState('');
+  const [form, setForm] = useState({
+    titleAr: product?.titleAr || '',
+    titleEn: product?.titleEn || '',
+    descriptionAr: product?.descriptionAr || '',
+    descriptionEn: product?.descriptionEn || '',
+    storyAr: product?.storyAr || '',
+    storyEn: product?.storyEn || '',
+    categoryId: product?.category?.id || '',
+    causeId: product?.cause?.id || '',
+    priceHalalas: product?.variants?.[0]?.priceHalalas || 10000,
+    stock: product?.variants?.[0]?.stock || 5,
+    sku: product?.variants?.[0]?.sku || `SKU-${Date.now()}`,
+    storageKey: product?.images?.[0]?.url || '',
+  });
+
+  useEffect(() => {
+    api('/api/v1/categories').then((data) => {
+      setCategories(data.data);
+      if (!form.categoryId && data.data[0])
+        setForm((current) => ({ ...current, categoryId: data.data[0].id }));
+    });
+    api('/api/v1/causes').then((data) => setCauses(data.data));
+  }, []);
+
+  async function upload(file) {
+    const signed = await api('/api/v1/uploads/sign', {
+      method: 'POST',
+      body: { filename: file.name, contentType: file.type, folder: 'products' },
+    });
+    await fetch(signed.uploadUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': file.type },
+      body: file,
+    });
+    setForm((current) => ({ ...current, storageKey: signed.key }));
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    const payload = {
+      categoryId: form.categoryId,
+      causeId: form.causeId || null,
+      titleAr: form.titleAr,
+      titleEn: form.titleEn,
+      descriptionAr: form.descriptionAr,
+      descriptionEn: form.descriptionEn,
+      storyAr: form.storyAr,
+      storyEn: form.storyEn,
+      variants: [
+        {
+          sku: form.sku,
+          priceHalalas: Number(form.priceHalalas),
+          stock: Number(form.stock),
+        },
+      ],
+      images: form.storageKey ? [{ storageKey: form.storageKey }] : [],
+    };
+    try {
+      const saved = product
+        ? await api(`/api/v1/seller/products/${product.id}`, { method: 'PATCH', body: payload })
+        : await api('/api/v1/seller/products', { method: 'POST', body: payload });
+      await api(`/api/v1/seller/products/${saved.product.id}/submit`, { method: 'POST' });
+      router.push('/seller/products');
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <form className="form" onSubmit={submit}>
+      <label>
+        {t(locale, 'العنوان بالعربية', 'Arabic title')}
+        <input
+          value={form.titleAr}
+          onChange={(event) => setForm({ ...form, titleAr: event.target.value })}
+        />
+      </label>
+      <label>
+        {t(locale, 'العنوان بالإنجليزية', 'English title')}
+        <input
+          value={form.titleEn}
+          onChange={(event) => setForm({ ...form, titleEn: event.target.value })}
+        />
+      </label>
+      <label>
+        {t(locale, 'الوصف بالعربية', 'Arabic description')}
+        <textarea
+          value={form.descriptionAr}
+          onChange={(event) => setForm({ ...form, descriptionAr: event.target.value })}
+        />
+      </label>
+      <label>
+        {t(locale, 'الوصف بالإنجليزية', 'English description')}
+        <textarea
+          value={form.descriptionEn}
+          onChange={(event) => setForm({ ...form, descriptionEn: event.target.value })}
+        />
+      </label>
+      <label>
+        {t(locale, 'التصنيف', 'Category')}
+        <select
+          value={form.categoryId}
+          onChange={(event) => setForm({ ...form, categoryId: event.target.value })}
+        >
+          {categories.map((category) => (
+            <option key={category.id} value={category.id}>
+              {t(locale, category.nameAr, category.nameEn)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {t(locale, 'الأثر', 'Cause')}
+        <select
+          value={form.causeId}
+          onChange={(event) => setForm({ ...form, causeId: event.target.value })}
+        >
+          <option value="">{t(locale, 'بدون', 'None')}</option>
+          {causes.map((cause) => (
+            <option key={cause.id} value={cause.id}>
+              {t(locale, cause.labelAr, cause.labelEn)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {t(locale, 'السعر بالهللة', 'Price in halalas')}
+        <input
+          type="number"
+          value={form.priceHalalas}
+          onChange={(event) => setForm({ ...form, priceHalalas: event.target.value })}
+        />
+      </label>
+      <label>
+        {t(locale, 'المخزون', 'Stock')}
+        <input
+          type="number"
+          value={form.stock}
+          onChange={(event) => setForm({ ...form, stock: event.target.value })}
+        />
+      </label>
+      <label>
+        {t(locale, 'صورة المنتج', 'Product image')}
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(event) => event.target.files[0] && upload(event.target.files[0])}
+        />
+      </label>
+      {error ? <div className="error">{error}</div> : null}
+      <button className="primary-btn" type="submit">
+        {t(locale, 'حفظ وإرسال للمراجعة', 'Save and submit for review')}
+      </button>
+    </form>
+  );
+}
