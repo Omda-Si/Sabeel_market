@@ -22,7 +22,7 @@ export const env = {
   isTest: nodeEnv === 'test',
   port: Number(process.env.PORT || 4000),
   logLevel: process.env.LOG_LEVEL || (nodeEnv === 'test' ? 'silent' : 'info'),
-  corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+  corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:3000,http://127.0.0.1:3000',
   databaseUrl: required('DATABASE_URL', nodeEnv === 'test' ? process.env.DATABASE_URL : undefined),
   redisUrl: process.env.REDIS_URL || '',
   jwtAccessSecret: required(

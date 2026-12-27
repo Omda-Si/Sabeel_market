@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { api, formatSar, t } from '@/lib/api';
 import { useAuth, useLocale } from '@/components/Providers';
 import { DashNav } from '@/components/DashNav';
+import { StatusMessage } from '@/components/StatusMessage';
 
 export default function SellerDashboardPage() {
   const { locale } = useLocale();
@@ -25,12 +26,18 @@ export default function SellerDashboardPage() {
         setOrders(orderData.data);
         setEarnings(earningData);
       })
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err));
   }, [user]);
 
   if (!user)
     return <div className="shell section">{t(locale, 'سجّل الدخول.', 'Please sign in.')}</div>;
-  if (error) return <div className="shell error">{error}</div>;
+  if (error) {
+    return (
+      <div className="shell section">
+        <StatusMessage error={error} />
+      </div>
+    );
+  }
 
   return (
     <div className="shell section">

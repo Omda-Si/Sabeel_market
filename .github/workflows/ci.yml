@@ -34,7 +34,7 @@ jobs:
       STORAGE_PROVIDER: local
       SEARCH_PROVIDER: postgres
       MOYASAR_WEBHOOK_SECRET: test-webhook-secret
-      CORS_ORIGIN: http://localhost:3000
+      CORS_ORIGIN: http://localhost:3000,http://127.0.0.1:3000
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -52,10 +52,14 @@ jobs:
       - run: npm run db:seed
         env:
           DATABASE_URL: postgresql://sabeel:sabeel@localhost:5432/sabeel_test
+      - run: npm run build -w @sabeel/web
+        env:
+          API_PROXY_TARGET: http://127.0.0.1:4000
       - run: npm run test:e2e
         env:
           NODE_ENV: development
           DATABASE_URL: postgresql://sabeel:sabeel@localhost:5432/sabeel_test
           OTP_DEV_CODE: '123456'
           NEXT_PUBLIC_API_URL: http://localhost:4000
-          CORS_ORIGIN: http://localhost:3000
+          CORS_ORIGIN: http://localhost:3000,http://127.0.0.1:3000
+          API_PROXY_TARGET: http://127.0.0.1:4000

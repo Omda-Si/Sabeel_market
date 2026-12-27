@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { api, formatSar, t } from '@/lib/api';
 import { useLocale } from '@/components/Providers';
+import { StatusMessage } from '@/components/StatusMessage';
 
 export default function OrderDetailPage() {
   const { id } = useParams();
@@ -14,10 +15,16 @@ export default function OrderDetailPage() {
   useEffect(() => {
     api(`/api/v1/orders/${id}`)
       .then((data) => setOrder(data.order))
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err));
   }, [id]);
 
-  if (error) return <div className="shell error">{error}</div>;
+  if (error) {
+    return (
+      <div className="shell section">
+        <StatusMessage error={error} />
+      </div>
+    );
+  }
   if (!order) return <div className="shell section skeleton" style={{ height: 220 }} />;
 
   return (

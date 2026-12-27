@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, t } from '@/lib/api';
 import { useAuth, useLocale } from '@/components/Providers';
+import { StatusMessage } from '@/components/StatusMessage';
 
 export default function LoginPage() {
   const { locale } = useLocale();
@@ -21,7 +22,7 @@ export default function LoginPage() {
       await api('/api/v1/auth/otp/request', { method: 'POST', body: { phone }, token: null });
       setSent(true);
     } catch (err) {
-      setError(err.message);
+      setError(err);
     }
   }
 
@@ -37,7 +38,7 @@ export default function LoginPage() {
       await login(session);
       router.push('/');
     } catch (err) {
-      setError(err.message);
+      setError(err);
     }
   }
 
@@ -55,7 +56,7 @@ export default function LoginPage() {
             <input value={code} onChange={(event) => setCode(event.target.value)} />
           </label>
         ) : null}
-        {error ? <div className="error">{error}</div> : null}
+        {error ? <StatusMessage error={error} /> : null}
         <button className="primary-btn" type="submit">
           {sent ? t(locale, 'تأكيد', 'Verify') : t(locale, 'إرسال الرمز', 'Send code')}
         </button>

@@ -8,7 +8,7 @@ export function ProductCard({ product }) {
   const { locale } = useLocale();
   const image = product.images?.[0]?.url;
   return (
-    <Link href={`/products/${product.slug}`} className="product-card">
+    <Link href={`/products/${product.slug}`} className="product-card" data-testid="product-card">
       <div className="media">
         {image ? <img src={image} alt={t(locale, product.titleAr, product.titleEn)} /> : null}
       </div>

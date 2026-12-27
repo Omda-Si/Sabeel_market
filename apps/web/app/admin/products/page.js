@@ -3,10 +3,12 @@
 import { useEffect, useState } from 'react';
 import { api, t } from '@/lib/api';
 import { useLocale } from '@/components/Providers';
+import { StatusMessage } from '@/components/StatusMessage';
 
 export default function AdminProductsPage() {
   const { locale } = useLocale();
   const [products, setProducts] = useState([]);
+  const [error, setError] = useState(null);
 
   async function load() {
     const data = await api('/api/v1/admin/products?status=IN_REVIEW');
@@ -14,7 +16,7 @@ export default function AdminProductsPage() {
   }
 
   useEffect(() => {
-    load();
+    load().catch((err) => setError(err));
   }, []);
 
   async function moderate(id, status) {
@@ -25,7 +27,8 @@ export default function AdminProductsPage() {
   return (
     <div className="shell section">
       <h1 className="page-title">{t(locale, 'مراجعة المنتجات', 'Product moderation')}</h1>
-      {products.length === 0 ? (
+      {error ? <StatusMessage error={error} /> : null}
+      {!error && products.length === 0 ? (
         <div className="empty">
           {t(locale, 'لا توجد منتجات بانتظار المراجعة.', 'No products waiting for review.')}
         </div>

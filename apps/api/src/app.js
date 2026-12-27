@@ -23,10 +23,23 @@ import { uploadsRouter } from './modules/uploads/routes.js';
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
-  app.use(helmet({ contentSecurityPolicy: env.isProd ? undefined : false }));
+  app.use(
+    helmet({
+      contentSecurityPolicy: env.isProd ? undefined : false,
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
   app.use(
     cors({
-      origin: env.corsOrigin.split(',').map((value) => value.trim()),
+      origin(origin, callback) {
+        if (!origin) {
+          callback(null, true);
+          return;
+        }
+        const allowed = env.corsOrigin.split(',').map((value) => value.trim());
+        const local = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
+        callback(null, allowed.includes(origin) || local);
+      },
       credentials: true,
     }),
   );

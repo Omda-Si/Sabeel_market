@@ -137,7 +137,7 @@ Edit `apps/api/.env`. For local development you can use:
 ```bash
 NODE_ENV=development
 PORT=4000
-CORS_ORIGIN=http://localhost:3000
+CORS_ORIGIN=http://localhost:3000,http://127.0.0.1:3000
 DATABASE_URL=postgresql://sabeel:sabeel@127.0.0.1:5432/sabeel
 REDIS_URL=redis://127.0.0.1:6379
 JWT_ACCESS_SECRET=dev-access-secret-change-me

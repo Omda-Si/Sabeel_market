@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { api, formatSar, t } from '@/lib/api';
 import { useCart, useLocale } from '@/components/Providers';
+import { StatusMessage } from '@/components/StatusMessage';
 
 export default function ProductDetailPage() {
   const { slug } = useParams();
@@ -12,13 +13,13 @@ export default function ProductDetailPage() {
   const { locale } = useLocale();
   const { refreshCart } = useCart();
   const [product, setProduct] = useState(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     api(`/api/v1/products/${slug}`)
       .then((data) => setProduct(data.product))
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err));
   }, [slug]);
 
   async function addToCart() {
@@ -31,13 +32,19 @@ export default function ProductDetailPage() {
       await refreshCart();
       router.push('/cart');
     } catch (err) {
-      setError(err.message);
+      setError(err);
     } finally {
       setBusy(false);
     }
   }
 
-  if (error) return <div className="shell error">{error}</div>;
+  if (error) {
+    return (
+      <div className="shell section">
+        <StatusMessage error={error} />
+      </div>
+    );
+  }
   if (!product) return <div className="shell section skeleton" style={{ height: 420 }} />;
 
   return (

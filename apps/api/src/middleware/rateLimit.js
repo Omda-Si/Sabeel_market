@@ -5,10 +5,11 @@ const skipInTest = () => env.isTest && process.env.RATE_LIMIT_ENABLED !== 'true'
 
 export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 300,
+  limit: env.isProd ? 300 : 2000,
   standardHeaders: true,
   legacyHeaders: false,
   skip: skipInTest,
+  message: { error: { code: 'RATE_LIMITED', message: 'Too many requests. Try again later.' } },
 });
 
 export const otpRequestLimiter = rateLimit({

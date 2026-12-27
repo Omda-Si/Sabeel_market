@@ -18,7 +18,7 @@ module.exports = defineConfig({
           timeout: 120000,
         },
         {
-          command: 'npm run dev -w @sabeel/web',
+          command: 'npm run start -w @sabeel/web',
           url: 'http://localhost:3000',
           reuseExistingServer: true,
           timeout: 120000,

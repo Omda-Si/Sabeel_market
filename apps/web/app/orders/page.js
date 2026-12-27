@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { api, formatSar, t } from '@/lib/api';
 import { useAuth, useLocale } from '@/components/Providers';
+import { StatusMessage } from '@/components/StatusMessage';
 
 export default function OrdersPage() {
   const { locale } = useLocale();
@@ -15,7 +16,7 @@ export default function OrdersPage() {
     if (!user) return;
     api('/api/v1/orders')
       .then((data) => setOrders(data.data))
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err));
   }, [user]);
 
   if (!user)
@@ -24,7 +25,13 @@ export default function OrdersPage() {
         {t(locale, 'سجّل الدخول لعرض الطلبات.', 'Sign in to view orders.')}
       </div>
     );
-  if (error) return <div className="shell error">{error}</div>;
+  if (error) {
+    return (
+      <div className="shell section">
+        <StatusMessage error={error} />
+      </div>
+    );
+  }
 
   return (
     <div className="shell section">

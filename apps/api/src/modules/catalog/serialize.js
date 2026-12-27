@@ -2,7 +2,7 @@ import { env } from '../../config/env.js';
 
 export function imageUrl(storageKey) {
   if (!storageKey) return null;
-  if (storageKey.startsWith('http')) return storageKey;
+  if (storageKey.startsWith('http') || storageKey.startsWith('/')) return storageKey;
   return `${env.storagePublicBaseUrl}/${storageKey}`;
 }
 

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { api, t } from '@/lib/api';
 import { useAuth, useLocale } from '@/components/Providers';
 import { DashNav } from '@/components/DashNav';
+import { StatusMessage } from '@/components/StatusMessage';
 
 export default function SellerProductsPage() {
   const { locale } = useLocale();
@@ -16,7 +17,7 @@ export default function SellerProductsPage() {
     if (!user) return;
     api('/api/v1/seller/products')
       .then((data) => setProducts(data.data))
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err));
   }, [user]);
 
   return (
@@ -28,7 +29,7 @@ export default function SellerProductsPage() {
           { href: '/seller/products/new', label: t(locale, 'منتج جديد', 'New product') },
         ]}
       />
-      {error ? <div className="error">{error}</div> : null}
+      {error ? <StatusMessage error={error} /> : null}
       <div className="table-wrap">
         <table>
           <thead>

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, t } from '@/lib/api';
 import { useAuth, useLocale } from '@/components/Providers';
+import { StatusMessage } from '@/components/StatusMessage';
 
 export default function SellerApplyPage() {
   const { locale } = useLocale();
@@ -25,7 +26,7 @@ export default function SellerApplyPage() {
       await api('/api/v1/sellers/apply', { method: 'POST', body: form });
       router.push('/seller');
     } catch (err) {
-      setError(err.message);
+      setError(err);
     }
   }
 
@@ -71,7 +72,7 @@ export default function SellerApplyPage() {
             />
           </label>
         ) : null}
-        {error ? <div className="error">{error}</div> : null}
+        {error ? <StatusMessage error={error} /> : null}
         <button className="primary-btn" type="submit">
           {t(locale, 'إرسال الطلب', 'Submit application')}
         </button>

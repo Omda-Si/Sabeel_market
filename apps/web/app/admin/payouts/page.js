@@ -3,10 +3,12 @@
 import { useEffect, useState } from 'react';
 import { api, formatSar, t } from '@/lib/api';
 import { useLocale } from '@/components/Providers';
+import { StatusMessage } from '@/components/StatusMessage';
 
 export default function AdminPayoutsPage() {
   const { locale } = useLocale();
   const [payouts, setPayouts] = useState([]);
+  const [error, setError] = useState(null);
 
   async function load() {
     const data = await api('/api/v1/admin/payouts');
@@ -14,7 +16,7 @@ export default function AdminPayoutsPage() {
   }
 
   useEffect(() => {
-    load();
+    load().catch((err) => setError(err));
   }, []);
 
   async function run() {
@@ -25,6 +27,7 @@ export default function AdminPayoutsPage() {
   return (
     <div className="shell section">
       <h1 className="page-title">{t(locale, 'المدفوعات', 'Payouts')}</h1>
+      {error ? <StatusMessage error={error} /> : null}
       <button className="primary-btn" type="button" onClick={run}>
         {t(locale, 'تشغيل دورة الدفع', 'Run payout cycle')}
       </button>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, t } from '@/lib/api';
 import { useLocale } from './Providers';
+import { StatusMessage } from './StatusMessage';
 
 export function ProductForm({ product }) {
   const { locale } = useLocale();
@@ -75,7 +76,7 @@ export function ProductForm({ product }) {
       await api(`/api/v1/seller/products/${saved.product.id}/submit`, { method: 'POST' });
       router.push('/seller/products');
     } catch (err) {
-      setError(err.message);
+      setError(err);
     }
   }
 
@@ -160,7 +161,7 @@ export function ProductForm({ product }) {
           onChange={(event) => event.target.files[0] && upload(event.target.files[0])}
         />
       </label>
-      {error ? <div className="error">{error}</div> : null}
+      {error ? <StatusMessage error={error} /> : null}
       <button className="primary-btn" type="submit">
         {t(locale, 'حفظ وإرسال للمراجعة', 'Save and submit for review')}
       </button>

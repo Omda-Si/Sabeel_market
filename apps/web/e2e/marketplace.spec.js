@@ -9,11 +9,35 @@ async function login(page, phone) {
   await expect(page).toHaveURL('/');
 }
 
+async function expectCatalogLoaded(page) {
+  await expect(page.getByText('Request failed')).toHaveCount(0);
+  await expect(page.getByText('Failed to fetch')).toHaveCount(0);
+  await expect(page.getByTestId('product-card').first()).toBeVisible();
+  expect(await page.getByTestId('product-card').count()).toBeGreaterThan(0);
+}
+
+test('home, products, and product detail load real catalog data', async ({ page }) => {
+  await page.goto('/');
+  await expectCatalogLoaded(page);
+  await page.goto('/products');
+  await expectCatalogLoaded(page);
+  await page.goto('/products/madinah-linen-abaya');
+  await expect(page.getByText('Request failed')).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { name: /عباءة كتان مدينية|Madinah linen abaya/ }),
+  ).toBeVisible();
+});
+
+test('catalog still loads when the site is opened on 127.0.0.1', async ({ page }) => {
+  await page.goto('http://127.0.0.1:3000/');
+  await expectCatalogLoaded(page);
+});
+
 test('buyer can browse, add to cart, and checkout in Arabic RTL', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await page.getByRole('link', { name: /ابدأ التسوق|Start shopping/ }).click();
-  await page.locator('.product-card').first().click();
+  await page.getByTestId('product-card').first().click();
   await page.getByRole('button', { name: /أضف إلى السلة|Add to cart/ }).click();
   await expect(page).toHaveURL(/cart/);
   await login(page, '+966500000002');

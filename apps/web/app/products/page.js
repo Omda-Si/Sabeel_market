@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { api, t } from '@/lib/api';
 import { useLocale } from '@/components/Providers';
 import { ProductCard, ProductSkeleton } from '@/components/ProductCard';
+import { StatusMessage } from '@/components/StatusMessage';
 
 function ProductsInner() {
   const { locale } = useLocale();
@@ -12,7 +13,7 @@ function ProductsInner() {
   const [products, setProducts] = useState(null);
   const [causes, setCauses] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
   const [q, setQ] = useState(params.get('q') || '');
 
   const query = useMemo(() => {
@@ -34,7 +35,7 @@ function ProductsInner() {
     setProducts(null);
     api(`/api/v1/products?${query}`)
       .then((data) => setProducts(data.data))
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err));
   }, [query]);
 
   return (
@@ -86,13 +87,11 @@ function ProductsInner() {
           </label>
         </aside>
         <div>
-          {error ? <div className="error">{error}</div> : null}
+          {error ? <StatusMessage error={error} /> : null}
           {products && products.length === 0 ? (
-            <div className="empty">
-              {t(locale, 'لا توجد منتجات مطابقة.', 'No matching products.')}
-            </div>
+            <StatusMessage empty={t(locale, 'لا توجد منتجات مطابقة.', 'No matching products.')} />
           ) : (
-            <div className="grid-3">
+            <div className="grid-3" data-testid="product-grid">
               {(products || Array.from({ length: 6 })).map((product, index) =>
                 product ? (
                   <ProductCard key={product.id} product={product} />

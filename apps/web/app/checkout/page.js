@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, formatSar, t } from '@/lib/api';
 import { useAuth, useCart, useLocale } from '@/components/Providers';
+import { StatusMessage } from '@/components/StatusMessage';
 
 export default function CheckoutPage() {
   const { locale } = useLocale();
@@ -22,7 +23,7 @@ export default function CheckoutPage() {
         setAddresses(data.data);
         setAddressId(data.data[0]?.id || '');
       })
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err));
   }, [user]);
 
   async function placeOrder(event) {
@@ -41,7 +42,7 @@ export default function CheckoutPage() {
       await refreshCart();
       router.push(`/orders/${checkout.order.id}`);
     } catch (err) {
-      setError(err.message);
+      setError(err);
     } finally {
       setBusy(false);
     }
@@ -80,7 +81,7 @@ export default function CheckoutPage() {
           )}
         </p>
         <p className="price">{formatSar(cart?.subtotalHalalas || 0, locale)}</p>
-        {error ? <div className="error">{error}</div> : null}
+        {error ? <StatusMessage error={error} /> : null}
         <button className="primary-btn" disabled={!addressId || busy} type="submit">
           {t(locale, 'ادفع الآن', 'Pay now')}
         </button>

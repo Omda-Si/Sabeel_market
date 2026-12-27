@@ -99,6 +99,7 @@ catalogRouter.get(
           verificationStatus: 'APPROVED',
           ...(req.query.sellerType ? { type: req.query.sellerType } : {}),
         },
+        products: { some: { status: 'LIVE' } },
       },
       include: {
         seller: true,

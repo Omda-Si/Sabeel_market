@@ -1,7 +1,25 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+function apiBase() {
+  if (typeof window !== 'undefined') return '';
+  return process.env.API_PROXY_TARGET || process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4000';
+}
 
 export function getApiUrl() {
-  return API_URL;
+  return apiBase();
+}
+
+export function friendlyError(error, locale = 'ar') {
+  const message = error?.message || '';
+  if (
+    !message ||
+    message === 'Request failed' ||
+    message === 'Failed to fetch' ||
+    message === 'Too many requests. Try again later.'
+  ) {
+    return locale === 'en'
+      ? 'We could not load this content just now. Please try again.'
+      : 'تعذر تحميل هذا المحتوى الآن. حاول مرة أخرى.';
+  }
+  return message;
 }
 
 export function getToken() {
@@ -46,9 +64,23 @@ export function readStoredUser() {
 }
 
 async function parse(response) {
-  const data = await response.json().catch(() => ({}));
+  const text = await response.text();
+  let data = {};
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = {};
+    }
+  }
   if (!response.ok) {
-    const error = new Error(data?.error?.message || 'Request failed');
+    const fallback =
+      response.status === 429
+        ? 'Too many requests. Try again later.'
+        : text && !text.startsWith('<')
+          ? text.slice(0, 180)
+          : 'Request failed';
+    const error = new Error(data?.error?.message || fallback);
     error.status = response.status;
     error.details = data?.error;
     throw error;
@@ -71,7 +103,7 @@ export async function api(path, { method = 'GET', body, token, guest, headers } 
   const guestToken = guest === undefined ? getGuestToken() : guest;
   if (guestToken) requestHeaders['X-Guest-Token'] = guestToken;
 
-  const response = await fetch(`${API_URL}${path}`, {
+  const response = await fetch(`${apiBase()}${path}`, {
     method,
     headers: requestHeaders,
     body:

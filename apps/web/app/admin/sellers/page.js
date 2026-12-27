@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { api, t } from '@/lib/api';
 import { useLocale } from '@/components/Providers';
+import { StatusMessage } from '@/components/StatusMessage';
 
 export default function AdminSellersPage() {
   const { locale } = useLocale();
@@ -15,7 +16,7 @@ export default function AdminSellersPage() {
   }
 
   useEffect(() => {
-    load().catch((err) => setError(err.message));
+    load().catch((err) => setError(err));
   }, []);
 
   async function verify(id, status) {
@@ -29,7 +30,7 @@ export default function AdminSellersPage() {
   return (
     <div className="shell section">
       <h1 className="page-title">{t(locale, 'توثيق البائعين', 'Seller verification')}</h1>
-      {error ? <div className="error">{error}</div> : null}
+      {error ? <StatusMessage error={error} /> : null}
       <div className="table-wrap">
         <table>
           <thead>
