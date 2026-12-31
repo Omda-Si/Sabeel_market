@@ -7,13 +7,10 @@ import { useAuth, useLocale } from '@/components/Providers';
 import { StatusMessage } from '@/components/StatusMessage';
 import { Field } from '@/components/ui/Field';
 
-const DEMO_ACCOUNTS = [
-  { phone: '+966500000001', labelAr: 'مشرف', labelEn: 'Admin' },
-  { phone: '+966500000002', labelAr: 'مشتري', labelEn: 'Buyer' },
-  { phone: '+966500000003', labelAr: 'بائع عائلي', labelEn: 'Family seller' },
-  { phone: '+966500000004', labelAr: 'جمعية', labelEn: 'NGO' },
-  { phone: '+966500000005', labelAr: 'مشتري إضافي', labelEn: 'Extra buyer' },
-];
+const SHARED_DEMO_BUYER = {
+  phone: '+966500000002',
+  otp: '123456',
+};
 
 export default function LoginPage() {
   const { locale } = useLocale();
@@ -84,16 +81,13 @@ export default function LoginPage() {
             className="muted"
             style={{ marginBottom: 16, fontSize: '0.92rem', lineHeight: 1.55 }}
           >
-            <strong>{t(locale, 'حسابات التجربة', 'Demo accounts')}</strong>
-            <ul style={{ margin: '8px 0 0', paddingInlineStart: '1.2rem' }}>
-              {DEMO_ACCOUNTS.map((account) => (
-                <li key={account.phone} dir="ltr">
-                  {account.phone} · {t(locale, account.labelAr, account.labelEn)}
-                </li>
-              ))}
-            </ul>
+            <strong>{t(locale, 'حساب تجريبي مشترك', 'Shared demo account')}</strong>
             <p style={{ margin: '8px 0 0' }}>
-              {t(locale, 'رمز التجربة لهذه الأرقام: 123456', 'Demo OTP for these numbers: 123456')}
+              {t(
+                locale,
+                `مشتري تجريبي فقط: ${SHARED_DEMO_BUYER.phone} · الرمز ${SHARED_DEMO_BUYER.otp}. لا يمكنه التقديم كبائع.`,
+                `Buyer demo only: ${SHARED_DEMO_BUYER.phone} · code ${SHARED_DEMO_BUYER.otp}. It cannot apply to sell.`,
+              )}
             </p>
           </div>
           <form onSubmit={sent ? verify : requestOtp}>

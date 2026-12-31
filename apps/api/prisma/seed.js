@@ -58,7 +58,7 @@ async function main() {
   });
   const buyer = await upsertUser({
     phone: '+966500000002',
-    name: 'نورة المشتري',
+    name: hosted ? 'Shared demo buyer' : 'نورة المشتري',
     roles: ['BUYER'],
   });
   const familyUser = await upsertUser({
@@ -397,11 +397,15 @@ async function main() {
   });
 
   console.log('Seed complete.');
-  console.log('Dev login phones (OTP 123456 when OTP_DEV_CODE is set):');
-  console.log('  admin  +966500000001');
-  console.log('  buyer  +966500000002');
-  console.log('  family +966500000003');
-  console.log('  ngo    +966500000004');
+  if (hosted) {
+    console.log('Hosted demo buyer only: +966500000002 (OTP_DEV_CODE when DEMO_ACCOUNTS_ENABLED)');
+  } else {
+    console.log('Dev login phones (OTP 123456 when OTP_DEV_CODE is set):');
+    console.log('  admin  +966500000001');
+    console.log('  buyer  +966500000002');
+    console.log('  family +966500000003');
+    console.log('  ngo    +966500000004');
+  }
 }
 
 main()

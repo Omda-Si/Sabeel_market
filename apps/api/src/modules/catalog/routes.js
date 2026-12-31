@@ -13,6 +13,9 @@ import { assertOwnedStorageKeys } from '../../lib/storageKeys.js';
 
 export const catalogRouter = Router();
 
+export const PRODUCT_SORT_WHITELIST = ['newest', 'price_asc', 'price_desc'];
+export const PRODUCT_PAGE_MAX = 24;
+
 const listQuerySchema = z.object({
   page: z.string().optional(),
   limit: z.string().optional(),
@@ -166,7 +169,10 @@ catalogRouter.get(
   '/products',
   validate({ query: listQuerySchema }),
   asyncHandler(async (req, res) => {
-    const { page, limit, skip } = parsePagination(req.query);
+    const { page, limit, skip } = parsePagination(req.query, {
+      defaultLimit: 20,
+      maxLimit: PRODUCT_PAGE_MAX,
+    });
     const search = getSearchProvider();
     const where = {
       status: 'LIVE',
@@ -194,7 +200,7 @@ catalogRouter.get(
       };
     }
 
-    const sort = req.query.sort || 'newest';
+    const sort = PRODUCT_SORT_WHITELIST.includes(req.query.sort) ? req.query.sort : 'newest';
     let products;
     let total;
 

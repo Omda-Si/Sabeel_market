@@ -43,8 +43,9 @@ export const moyasarPaymentProvider = {
     };
   },
   verifyWebhook({ body, headers }) {
-    const incoming = headers?.['x-webhook-secret'] || body?.secret_token || '';
     if (!env.moyasarWebhookSecret) return false;
+    const incoming = headers?.['x-webhook-secret'] || body?.secret_token || '';
+    if (!incoming) return false;
     return timingSafeEqual(String(incoming), env.moyasarWebhookSecret);
   },
   parseWebhook(body) {
@@ -60,6 +61,7 @@ export const moyasarPaymentProvider = {
       paymentRef: data.id,
       status: statusMap[data.status] || String(data.status || '').toUpperCase(),
       amountHalalas: Number.isInteger(amount) ? amount : null,
+      currency: data.currency || body.currency || null,
     };
   },
 };

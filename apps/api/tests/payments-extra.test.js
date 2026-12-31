@@ -38,6 +38,7 @@ describe('payment webhook failure paths and ledger sums', () => {
       providerRef: checkout.body.payment.providerRef,
       status: 'PAID',
       amountHalalas: 1,
+      currency: 'SAR',
       secret_token: 'test-webhook-secret',
     });
     expect(mismatch.status).toBe(400);
@@ -47,9 +48,31 @@ describe('payment webhook failure paths and ledger sums', () => {
       paymentId: checkout.body.payment.id,
       providerRef: checkout.body.payment.providerRef,
       status: 'PAID',
+      currency: 'SAR',
       secret_token: 'test-webhook-secret',
     });
     expect(missingAmount.status).toBe(400);
+
+    const badCurrency = await request(app).post('/api/v1/payments/webhooks/mock').send({
+      id: 'evt_currency',
+      paymentId: checkout.body.payment.id,
+      providerRef: checkout.body.payment.providerRef,
+      status: 'PAID',
+      amountHalalas: checkout.body.payment.amountHalalas,
+      currency: 'USD',
+      secret_token: 'test-webhook-secret',
+    });
+    expect(badCurrency.status).toBe(400);
+
+    const missingSecret = await request(app).post('/api/v1/payments/webhooks/mock').send({
+      id: 'evt_nosecret',
+      paymentId: checkout.body.payment.id,
+      providerRef: checkout.body.payment.providerRef,
+      status: 'PAID',
+      amountHalalas: checkout.body.payment.amountHalalas,
+      currency: 'SAR',
+    });
+    expect(missingSecret.status).toBe(400);
 
     const retry = await request(app).post('/api/v1/payments/webhooks/mock').send({
       id: 'evt_amount',
@@ -57,6 +80,7 @@ describe('payment webhook failure paths and ledger sums', () => {
       providerRef: checkout.body.payment.providerRef,
       status: 'PAID',
       amountHalalas: checkout.body.payment.amountHalalas,
+      currency: 'SAR',
       secret_token: 'test-webhook-secret',
     });
     expect(retry.status).toBe(200);

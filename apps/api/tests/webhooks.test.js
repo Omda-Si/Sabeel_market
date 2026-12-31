@@ -30,6 +30,7 @@ describe('payment webhook idempotency', () => {
       providerRef: checkout.body.payment.providerRef,
       status: 'PAID',
       amountHalalas: checkout.body.payment.amountHalalas,
+      currency: 'SAR',
       secret_token: 'test-webhook-secret',
     };
 

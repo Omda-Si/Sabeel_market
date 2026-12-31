@@ -26,6 +26,7 @@ export const mockPaymentProvider = {
       paymentRef: body.paymentRef || body.providerRef,
       status: body.status,
       amountHalalas: Number.isInteger(amount) ? amount : null,
+      currency: body.currency || 'SAR',
     };
   },
 };

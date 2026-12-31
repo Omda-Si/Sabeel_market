@@ -100,10 +100,14 @@ export async function markPaymentPaid({ payment, providerPayload }) {
 export async function handleProviderWebhook({ headers, body, rawBody }) {
   const provider = getPaymentProvider();
   const webhookSecret = env.moyasarWebhookSecret;
+  if (!webhookSecret) throw badRequest('Webhook secret is not configured');
+
   const incomingSecret = headers['x-webhook-secret'] || body?.secret_token || '';
+  if (!incomingSecret) throw badRequest('Webhook signature missing');
+
   const verified =
     provider.name === 'mock'
-      ? Boolean(webhookSecret) && timingSafeEqual(String(incomingSecret), webhookSecret)
+      ? timingSafeEqual(String(incomingSecret), webhookSecret)
       : provider.verifyWebhook({ body, headers, rawBody });
 
   if (!verified) throw badRequest('Invalid webhook signature');
@@ -146,9 +150,11 @@ export async function handleProviderWebhook({ headers, body, rawBody }) {
     const payment = parsed.paymentRef
       ? await prisma.payment.findFirst({
           where: { providerRef: String(parsed.paymentRef), provider: provider.name },
+          include: { order: true },
         })
       : await prisma.payment.findFirst({
           where: { id: String(body.paymentId), provider: provider.name },
+          include: { order: true },
         });
     if (!payment) throw notFound('Payment not found');
     if (body.paymentId && String(body.paymentId) !== payment.id) {
@@ -165,6 +171,14 @@ export async function handleProviderWebhook({ headers, body, rawBody }) {
     const amountHalalas = Number(parsed.amountHalalas);
     if (!Number.isInteger(amountHalalas) || amountHalalas !== payment.amountHalalas) {
       throw badRequest('Webhook amount does not match payment');
+    }
+
+    const currency = String(parsed.currency || '')
+      .trim()
+      .toUpperCase();
+    const orderCurrency = String(payment.order?.currency || 'SAR').toUpperCase();
+    if (!currency || currency !== orderCurrency) {
+      throw badRequest('Webhook currency does not match order');
     }
 
     if (parsed.status === 'PAID' || parsed.status === 'paid') {
