@@ -67,7 +67,7 @@ export function createApp() {
     app.get('/docs.json', (_req, res) => res.json(openApiSpec));
   }
 
-  app.use('/uploads', (req, res, next) => {
+  app.use('/uploads', (req, res) => {
     if (req.path === '/documents' || req.path.startsWith('/documents/')) {
       res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found' } });
       return;
