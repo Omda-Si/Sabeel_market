@@ -42,10 +42,10 @@ export const moyasarPaymentProvider = {
       orderId,
     };
   },
-  verifyWebhook({ body }) {
-    const incoming = body?.secret_token || '';
+  verifyWebhook({ body, headers }) {
+    const incoming = headers?.['x-webhook-secret'] || body?.secret_token || '';
     if (!env.moyasarWebhookSecret) return false;
-    return timingSafeEqual(incoming, env.moyasarWebhookSecret);
+    return timingSafeEqual(String(incoming), env.moyasarWebhookSecret);
   },
   parseWebhook(body) {
     const data = body?.data || body;
@@ -54,11 +54,12 @@ export const moyasarPaymentProvider = {
       failed: 'FAILED',
       refunded: 'REFUNDED',
     };
+    const amount = Number(data.amount);
     return {
       eventId: body.id || data.id,
       paymentRef: data.id,
       status: statusMap[data.status] || String(data.status || '').toUpperCase(),
-      amountHalalas: data.amount,
+      amountHalalas: Number.isInteger(amount) ? amount : null,
     };
   },
 };

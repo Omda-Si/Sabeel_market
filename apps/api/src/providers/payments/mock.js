@@ -20,11 +20,12 @@ export const mockPaymentProvider = {
     return timingSafeEqual(String(incoming), env.moyasarWebhookSecret);
   },
   parseWebhook(body) {
+    const amount = Number(body.amountHalalas);
     return {
       eventId: body.id || body.eventId,
       paymentRef: body.paymentRef || body.providerRef,
       status: body.status,
-      amountHalalas: body.amountHalalas,
+      amountHalalas: Number.isInteger(amount) ? amount : null,
     };
   },
 };

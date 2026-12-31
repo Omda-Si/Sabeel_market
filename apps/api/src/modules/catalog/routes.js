@@ -199,20 +199,32 @@ catalogRouter.get(
     let total;
 
     if (sort === 'price_asc' || sort === 'price_desc') {
-      const all = await prisma.product.findMany({
-        where,
+      const direction = sort === 'price_asc' ? 'asc' : 'desc';
+      const [matched, grouped] = await Promise.all([
+        prisma.product.count({ where }),
+        prisma.productVariant.groupBy({
+          by: ['productId'],
+          where: { product: where },
+          _min: { priceHalalas: true },
+          orderBy: { _min: { priceHalalas: direction } },
+          skip,
+          take: limit,
+        }),
+      ]);
+      total = matched;
+      const pageIds = grouped.map((row) => row.productId);
+      const found = await prisma.product.findMany({
+        where: { id: { in: pageIds } },
         include: productInclude,
       });
-      const serialized = all
-        .map((product) => serializeProduct(product))
-        .sort((a, b) =>
-          sort === 'price_asc'
-            ? a.minPriceHalalas - b.minPriceHalalas
-            : b.minPriceHalalas - a.minPriceHalalas,
-        );
-      total = serialized.length;
-      products = serialized.slice(skip, skip + limit);
-      res.json(paginated(products, { page, limit, total }));
+      const byId = new Map(found.map((product) => [product.id, product]));
+      products = pageIds.map((id) => byId.get(id)).filter(Boolean);
+      res.json(
+        paginated(
+          products.map((product) => serializeProduct(product)),
+          { page, limit, total },
+        ),
+      );
       return;
     }
 

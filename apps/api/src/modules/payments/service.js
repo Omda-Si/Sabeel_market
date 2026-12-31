@@ -139,14 +139,31 @@ export async function handleProviderWebhook({ headers, body, rawBody }) {
   }
 
   try {
-    const payment = await prisma.payment.findFirst({
-      where: {
-        OR: [{ providerRef: parsed.paymentRef }, { id: body.paymentId }],
-      },
-    });
-    if (!payment) throw notFound('Payment not found');
+    if (!parsed.paymentRef && !body.paymentId) {
+      throw badRequest('Webhook payment reference missing');
+    }
 
-    if (parsed.amountHalalas && parsed.amountHalalas !== payment.amountHalalas) {
+    const payment = parsed.paymentRef
+      ? await prisma.payment.findFirst({
+          where: { providerRef: String(parsed.paymentRef), provider: provider.name },
+        })
+      : await prisma.payment.findFirst({
+          where: { id: String(body.paymentId), provider: provider.name },
+        });
+    if (!payment) throw notFound('Payment not found');
+    if (body.paymentId && String(body.paymentId) !== payment.id) {
+      throw badRequest('Webhook payment does not match');
+    }
+    if (
+      parsed.paymentRef &&
+      payment.providerRef &&
+      String(parsed.paymentRef) !== payment.providerRef
+    ) {
+      throw badRequest('Webhook payment does not match');
+    }
+
+    const amountHalalas = Number(parsed.amountHalalas);
+    if (!Number.isInteger(amountHalalas) || amountHalalas !== payment.amountHalalas) {
       throw badRequest('Webhook amount does not match payment');
     }
 

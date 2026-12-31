@@ -35,15 +35,26 @@ describe('payment webhook failure paths and ledger sums', () => {
     const mismatch = await request(app).post('/api/v1/payments/webhooks/mock').send({
       id: 'evt_amount',
       paymentId: checkout.body.payment.id,
+      providerRef: checkout.body.payment.providerRef,
       status: 'PAID',
       amountHalalas: 1,
       secret_token: 'test-webhook-secret',
     });
     expect(mismatch.status).toBe(400);
 
+    const missingAmount = await request(app).post('/api/v1/payments/webhooks/mock').send({
+      id: 'evt_amount_missing',
+      paymentId: checkout.body.payment.id,
+      providerRef: checkout.body.payment.providerRef,
+      status: 'PAID',
+      secret_token: 'test-webhook-secret',
+    });
+    expect(missingAmount.status).toBe(400);
+
     const retry = await request(app).post('/api/v1/payments/webhooks/mock').send({
       id: 'evt_amount',
       paymentId: checkout.body.payment.id,
+      providerRef: checkout.body.payment.providerRef,
       status: 'PAID',
       amountHalalas: checkout.body.payment.amountHalalas,
       secret_token: 'test-webhook-secret',
