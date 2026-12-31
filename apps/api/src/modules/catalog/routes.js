@@ -9,6 +9,7 @@ import { optionalAuth, requireAuth, requireSellerRole } from '../../middleware/a
 import { validate } from '../../middleware/validate.js';
 import { getSearchProvider } from '../../providers/search/index.js';
 import { productInclude, serializeProduct } from './serialize.js';
+import { assertOwnedStorageKeys } from '../../lib/storageKeys.js';
 
 export const catalogRouter = Router();
 
@@ -301,6 +302,11 @@ catalogRouter.post(
   validate({ body: productWriteSchema }),
   asyncHandler(async (req, res) => {
     const seller = await requireApprovedSeller(req.user.id);
+    await assertOwnedStorageKeys(
+      req.user.id,
+      (req.body.images || []).map((image) => image.storageKey),
+      { folders: ['products', 'storefronts', 'misc'] },
+    );
     const slugBase = slugify(req.body.titleEn) || slugify(req.body.titleAr) || 'product';
     const slug = `${slugBase}-${Date.now().toString(36)}`;
     const product = await prisma.product.create({
@@ -359,6 +365,18 @@ catalogRouter.patch(
     });
     if (!product) throw notFound('Product not found');
     if (product.status === 'ARCHIVED') throw badRequest('Archived products cannot be edited');
+    if (req.body.images) {
+      const existingImages = await prisma.productImage.findMany({
+        where: { productId: product.id },
+        select: { storageKey: true },
+      });
+      const existingKeys = new Set(existingImages.map((image) => image.storageKey));
+      await assertOwnedStorageKeys(
+        req.user.id,
+        req.body.images.map((image) => image.storageKey).filter((key) => !existingKeys.has(key)),
+        { folders: ['products', 'storefronts', 'misc'] },
+      );
+    }
 
     const updated = await prisma.$transaction(async (tx) => {
       if (req.body.variants) {

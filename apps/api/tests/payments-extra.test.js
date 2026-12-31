@@ -53,9 +53,10 @@ describe('payment webhook failure paths and ledger sums', () => {
   });
 
   it('keeps ledger rows balanced after a multi-seller paid order', async () => {
-    const { checkout } = await checkoutOne();
+    const { buyer, checkout } = await checkoutOne();
     await request(app)
       .post('/api/v1/payments/mock/complete')
+      .set('Authorization', `Bearer ${buyer.accessToken}`)
       .send({ paymentId: checkout.body.payment.id });
 
     const sellerOrders = await prisma.sellerOrder.findMany();

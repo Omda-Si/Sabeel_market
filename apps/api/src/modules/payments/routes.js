@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { env } from '../../config/env.js';
 import { asyncHandler } from '../../lib/asyncHandler.js';
 import { forbidden } from '../../lib/errors.js';
+import { requireAuth } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import { completeMockPayment, handleProviderWebhook } from './service.js';
 
@@ -32,25 +33,29 @@ paymentsRouter.post(
   }),
 );
 
+function assertMockPaymentsAllowed() {
+  if (env.isProd && env.paymentProvider !== 'mock') {
+    throw forbidden('Mock payments are disabled in production');
+  }
+}
+
 paymentsRouter.post(
   '/mock/complete',
+  requireAuth,
   validate({ body: z.object({ paymentId: z.string() }) }),
   asyncHandler(async (req, res) => {
-    if (env.isProd && env.paymentProvider !== 'mock') {
-      throw forbidden('Mock payments are disabled in production');
-    }
-    const order = await completeMockPayment(req.body.paymentId);
+    assertMockPaymentsAllowed();
+    const order = await completeMockPayment(req.body.paymentId, req.user);
     res.json({ ok: true, orderId: order.id, status: 'PAID' });
   }),
 );
 
 paymentsRouter.get(
   '/mock/complete',
+  requireAuth,
   asyncHandler(async (req, res) => {
-    if (env.isProd && env.paymentProvider !== 'mock') {
-      throw forbidden('Mock payments are disabled in production');
-    }
-    const order = await completeMockPayment(String(req.query.paymentId || ''));
+    assertMockPaymentsAllowed();
+    const order = await completeMockPayment(String(req.query.paymentId || ''), req.user);
     res.json({ ok: true, orderId: order.id, status: 'PAID' });
   }),
 );

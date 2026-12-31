@@ -7,6 +7,7 @@ import { slugify } from '../../lib/slug.js';
 import { requireAuth, requireSellerRole } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import { env } from '../../config/env.js';
+import { assertOwnedStorageKeys } from '../../lib/storageKeys.js';
 
 export const sellersRouter = Router();
 
@@ -41,6 +42,11 @@ sellersRouter.post(
     if (req.body.type === 'NGO' && !req.body.registrationNumber) {
       throw badRequest('NGO registration number is required');
     }
+    await assertOwnedStorageKeys(
+      req.user.id,
+      (req.body.documents || []).map((doc) => doc.storageKey),
+      { folders: ['documents', 'misc'] },
+    );
 
     const role = req.body.type === 'NGO' ? 'NGO' : 'SELLER';
     const slugBase = slugify(req.body.nameEn) || 'store';

@@ -28,6 +28,7 @@ export async function resetDb() {
     'Address',
     'RefreshToken',
     'OtpChallenge',
+    'UploadGrant',
     'ImpactCause',
     'Category',
     'User',

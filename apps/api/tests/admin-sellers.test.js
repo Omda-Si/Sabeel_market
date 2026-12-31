@@ -86,6 +86,7 @@ describe('roles, seller apply, admin verify/moderate/payouts', () => {
       .send({ addressId: data.address.id });
     await request(app)
       .post('/api/v1/payments/mock/complete')
+      .set('Authorization', `Bearer ${buyer.accessToken}`)
       .send({ paymentId: checkout.body.payment.id });
 
     const seller = await login(request(app), data.other.user.phone);

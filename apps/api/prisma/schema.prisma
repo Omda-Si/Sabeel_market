@@ -489,3 +489,12 @@ model AppSecret {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model UploadGrant {
+  key       String   @id
+  userId    String
+  folder    String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}

@@ -18,7 +18,9 @@ async function getOrCreateSecret(prisma, key) {
 }
 
 export async function ensureJwtSecrets() {
-  if (process.env.JWT_ACCESS_SECRET && process.env.JWT_REFRESH_SECRET) return;
+  const needsJwt = !process.env.JWT_ACCESS_SECRET || !process.env.JWT_REFRESH_SECRET;
+  const needsWebhook = !process.env.MOYASAR_WEBHOOK_SECRET;
+  if (!needsJwt && !needsWebhook) return;
 
   const prisma = new PrismaClient();
   try {
@@ -27,6 +29,12 @@ export async function ensureJwtSecrets() {
     }
     if (!process.env.JWT_REFRESH_SECRET) {
       process.env.JWT_REFRESH_SECRET = await getOrCreateSecret(prisma, 'JWT_REFRESH_SECRET');
+    }
+    if (!process.env.MOYASAR_WEBHOOK_SECRET) {
+      process.env.MOYASAR_WEBHOOK_SECRET = await getOrCreateSecret(
+        prisma,
+        'MOYASAR_WEBHOOK_SECRET',
+      );
     }
   } finally {
     await prisma.$disconnect();

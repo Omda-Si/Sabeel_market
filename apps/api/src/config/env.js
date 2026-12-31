@@ -43,7 +43,8 @@ export const env = {
   paymentProvider: process.env.PAYMENT_PROVIDER || 'mock',
   moyasarSecretKey: process.env.MOYASAR_SECRET_KEY || '',
   moyasarPublishableKey: process.env.MOYASAR_PUBLISHABLE_KEY || '',
-  moyasarWebhookSecret: process.env.MOYASAR_WEBHOOK_SECRET || 'dev-webhook-secret',
+  moyasarWebhookSecret:
+    process.env.MOYASAR_WEBHOOK_SECRET || (nodeEnv === 'production' ? '' : 'dev-webhook-secret'),
   moyasarApiBase: process.env.MOYASAR_API_BASE || 'https://api.moyasar.com/v1',
   shippingProvider: process.env.SHIPPING_PROVIDER || 'mock',
   shippingApiKey: process.env.SHIPPING_API_KEY || '',

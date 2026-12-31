@@ -63,6 +63,13 @@ export function createApp() {
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
   app.get('/docs.json', (_req, res) => res.json(openApiSpec));
 
+  app.use('/uploads', (req, res, next) => {
+    if (req.path === '/documents' || req.path.startsWith('/documents/')) {
+      res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found' } });
+      return;
+    }
+    next();
+  });
   app.use('/uploads', express.static(env.storageLocalDir));
 
   app.use('/api/v1/auth', authRouter);
