@@ -20,9 +20,15 @@ function run(command, args, extraEnv = {}) {
 }
 
 await run('npm', ['run', 'db:generate']);
-await run('npm', ['run', 'build', '-w', '@sabeel/web'], {
-  API_PROXY_TARGET: process.env.API_PROXY_TARGET || 'http://127.0.0.1:4000',
-});
+
+// Build the root Next.js app so `.next` lands where the host expects it.
+await run(
+  process.platform === 'win32' ? 'npx.cmd' : 'npx',
+  ['next', 'build'],
+  {
+    API_PROXY_TARGET: process.env.API_PROXY_TARGET || 'http://127.0.0.1:4000',
+  },
+);
 
 if (process.env.DATABASE_URL) {
   await run('npm', ['run', 'db:migrate:deploy']);
