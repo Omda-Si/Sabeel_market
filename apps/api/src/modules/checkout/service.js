@@ -6,6 +6,9 @@ import { getPaymentProvider } from '../../providers/payments/index.js';
 import { cartInclude } from '../cart/service.js';
 
 export async function checkout({ user, addressId }) {
+  if (!env.paymentProvider || (env.isProd && env.paymentProvider !== 'moyasar')) {
+    throw badRequest('Payments are not configured');
+  }
   const address = await prisma.address.findFirst({
     where: { id: addressId, userId: user.id },
   });

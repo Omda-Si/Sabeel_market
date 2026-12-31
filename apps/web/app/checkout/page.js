@@ -68,10 +68,16 @@ export default function CheckoutPage() {
         method: 'POST',
         body: { addressId },
       });
-      await api('/api/v1/payments/mock/complete', {
-        method: 'POST',
-        body: { paymentId: checkout.payment.id },
-      });
+      if (checkout.payment?.provider === 'mock' && checkout.payment?.status !== 'PAID') {
+        await api('/api/v1/payments/mock/complete', {
+          method: 'POST',
+          body: { paymentId: checkout.payment.id },
+        });
+      } else if (checkout.payment?.checkoutUrl && checkout.payment?.status !== 'PAID') {
+        await refreshCart();
+        window.location.assign(checkout.payment.checkoutUrl);
+        return;
+      }
       await refreshCart();
       router.push(`/orders/${checkout.order.id}`);
     } catch (err) {

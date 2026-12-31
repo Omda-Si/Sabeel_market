@@ -40,7 +40,8 @@ export const env = {
   smsProvider: process.env.SMS_PROVIDER || 'console',
   smsApiKey: process.env.SMS_API_KEY || '',
   smsSenderId: process.env.SMS_SENDER_ID || 'SABEEL',
-  paymentProvider: process.env.PAYMENT_PROVIDER || 'mock',
+  paymentProvider:
+    process.env.PAYMENT_PROVIDER || (nodeEnv === 'production' ? '' : 'mock'),
   moyasarSecretKey: process.env.MOYASAR_SECRET_KEY || '',
   moyasarPublishableKey: process.env.MOYASAR_PUBLISHABLE_KEY || '',
   moyasarWebhookSecret:

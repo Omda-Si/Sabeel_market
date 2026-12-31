@@ -25,10 +25,6 @@ export async function prepareRuntime() {
     throw new Error('Missing required environment variable: DATABASE_URL');
   }
 
-  if (!process.env.PAYMENT_PROVIDER) {
-    process.env.PAYMENT_PROVIDER = 'mock';
-  }
-
   await run('npx', ['prisma', 'migrate', 'deploy']);
   await ensureJwtSecrets();
   if (process.env.SABEEL_SKIP_SEED !== '1') {

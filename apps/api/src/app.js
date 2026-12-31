@@ -60,11 +60,17 @@ export function createApp() {
     res.json({ ok: true, service: 'sabeel-api' });
   });
 
-  app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
-  app.get('/docs.json', (_req, res) => res.json(openApiSpec));
+  if (!env.isProd) {
+    app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
+    app.get('/docs.json', (_req, res) => res.json(openApiSpec));
+  }
 
   app.use('/uploads', (req, res, next) => {
     if (req.path === '/documents' || req.path.startsWith('/documents/')) {
+      res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found' } });
+      return;
+    }
+    if (!/\.(jpe?g|png|webp)$/i.test(req.path)) {
       res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found' } });
       return;
     }
