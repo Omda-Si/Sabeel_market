@@ -1,13 +1,13 @@
 import { env } from '../../config/env.js';
 import { prisma } from '../../lib/db.js';
-import { badRequest, notFound } from '../../lib/errors.js';
+import { badRequest, notFound, paymentsUnavailable } from '../../lib/errors.js';
 import { checkoutTotals, splitCartBySeller, vatFromInclusive } from '../../lib/money.js';
 import { getPaymentProvider } from '../../providers/payments/index.js';
 import { cartInclude } from '../cart/service.js';
 
 export async function checkout({ user, addressId }) {
   if (!env.paymentProvider || (env.isProd && env.paymentProvider !== 'moyasar')) {
-    throw badRequest('Payments are not configured');
+    throw paymentsUnavailable();
   }
   const address = await prisma.address.findFirst({
     where: { id: addressId, userId: user.id },

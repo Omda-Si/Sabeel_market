@@ -37,11 +37,15 @@ export const env = {
   jwtRefreshTtl: process.env.JWT_REFRESH_TTL || '30d',
   otpTtlSeconds: Number(process.env.OTP_TTL_SECONDS || 300),
   otpDevCode: process.env.OTP_DEV_CODE || '',
+  demoAccountsEnabled: ['1', 'true', 'yes'].includes(
+    String(process.env.DEMO_ACCOUNTS_ENABLED || '').toLowerCase(),
+  ),
   smsProvider: process.env.SMS_PROVIDER || 'console',
   smsApiKey: process.env.SMS_API_KEY || '',
   smsSenderId: process.env.SMS_SENDER_ID || 'SABEEL',
   paymentProvider:
     process.env.PAYMENT_PROVIDER || (nodeEnv === 'production' ? '' : 'mock'),
+  maxUploadBytes: Number(process.env.MAX_UPLOAD_BYTES || 5 * 1024 * 1024),
   moyasarSecretKey: process.env.MOYASAR_SECRET_KEY || '',
   moyasarPublishableKey: process.env.MOYASAR_PUBLISHABLE_KEY || '',
   moyasarWebhookSecret:

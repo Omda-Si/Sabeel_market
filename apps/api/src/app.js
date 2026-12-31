@@ -1,4 +1,5 @@
 import express from 'express';
+import path from 'node:path';
 import cors from 'cors';
 import helmet from 'helmet';
 import pinoHttp from 'pino-http';
@@ -9,6 +10,7 @@ import { prisma } from './lib/db.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { openApiSpec } from './docs/openapi.js';
+import { contentTypeForUploadKey } from './providers/storage/index.js';
 import { authRouter } from './modules/auth/routes.js';
 import { usersRouter } from './modules/users/routes.js';
 import { catalogRouter } from './modules/catalog/routes.js';
@@ -74,9 +76,25 @@ export function createApp() {
       res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found' } });
       return;
     }
-    next();
+
+    const relative = decodeURIComponent(req.path.replace(/^\/+/, ''));
+    const root = path.resolve(env.storageLocalDir);
+    const absolute = path.resolve(root, relative);
+    if (absolute !== root && !absolute.startsWith(`${root}${path.sep}`)) {
+      res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found' } });
+      return;
+    }
+
+    const mime = contentTypeForUploadKey(absolute);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "default-src 'none'");
+    if (mime) res.type(mime);
+    res.sendFile(absolute, (error) => {
+      if (error) {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found' } });
+      }
+    });
   });
-  app.use('/uploads', express.static(env.storageLocalDir));
 
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/users', usersRouter);

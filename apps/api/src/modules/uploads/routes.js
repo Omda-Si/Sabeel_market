@@ -34,7 +34,10 @@ uploadsRouter.post(
 uploadsRouter.put(
   '/local/:key(*)',
   requireAuth,
-  express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '8mb' }),
+  express.raw({
+    type: ['image/jpeg', 'image/png', 'image/webp', 'application/octet-stream'],
+    limit: '5mb',
+  }),
   asyncHandler(async (req, res) => {
     const key = decodeURIComponent(req.params.key);
     const grant = await prisma.uploadGrant.findUnique({ where: { key } });
@@ -44,7 +47,14 @@ uploadsRouter.put(
     if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
       throw badRequest('Image data is required');
     }
-    await getStorageProvider().saveLocal(key, req.body);
-    res.json({ ok: true, key });
+
+    const saved = await getStorageProvider().saveLocal(key, req.body);
+    if (saved.key !== key) {
+      await prisma.uploadGrant.update({
+        where: { key },
+        data: { key: saved.key },
+      });
+    }
+    res.json({ ok: true, key: saved.key, contentType: saved.mime });
   }),
 );

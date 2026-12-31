@@ -10,6 +10,40 @@ const ALLOWED_UPLOADS = {
   'image/webp': '.webp',
 };
 
+const EXT_TO_MIME = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+};
+
+export function detectImageMagic(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null;
+
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return { mime: 'image/jpeg', ext: '.jpg' };
+  }
+
+  if (
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a
+  ) {
+    return { mime: 'image/png', ext: '.png' };
+  }
+
+  if (buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP') {
+    return { mime: 'image/webp', ext: '.webp' };
+  }
+
+  return null;
+}
+
 function resolveStoragePath(key) {
   const root = path.resolve(env.storageLocalDir);
   const dest = path.resolve(root, key);
@@ -31,6 +65,11 @@ export function assertImageUpload({ contentType, filename }) {
   return ext;
 }
 
+export function contentTypeForUploadKey(key) {
+  const ext = path.extname(key || '').toLowerCase();
+  return EXT_TO_MIME[ext] || null;
+}
+
 export const localStorageProvider = {
   name: 'local',
   async createUpload({ filename, contentType, folder = 'misc' }) {
@@ -46,13 +85,27 @@ export const localStorageProvider = {
     };
   },
   async saveLocal(key, buffer) {
-    const dest = resolveStoragePath(key);
-    const ext = path.extname(key).toLowerCase();
-    if (!['.jpg', '.jpeg', '.png', '.webp'].includes(ext)) {
+    if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
+      throw badRequest('Image data is required');
+    }
+    if (buffer.length > env.maxUploadBytes) {
+      throw badRequest('Image must be 5MB or smaller');
+    }
+
+    const detected = detectImageMagic(buffer);
+    if (!detected) {
       throw badRequest('Only JPEG, PNG, and WebP images can be uploaded');
     }
+
+    const folder = path.posix.dirname(key).replace(/\\/g, '/');
+    if (!folder || folder === '.') {
+      throw badRequest('Invalid storage key');
+    }
+    const base = path.posix.basename(key, path.posix.extname(key));
+    const finalKey = `${folder}/${base}${detected.ext}`;
+    const dest = resolveStoragePath(finalKey);
     await fs.mkdir(path.dirname(dest), { recursive: true });
     await fs.writeFile(dest, buffer);
-    return dest;
+    return { key: finalKey, mime: detected.mime, path: dest };
   },
 };

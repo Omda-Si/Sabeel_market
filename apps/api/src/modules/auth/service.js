@@ -7,6 +7,18 @@ import { randomOtp, randomToken, sha256 } from '../../lib/crypto.js';
 import { getSmsProvider } from '../../providers/sms/index.js';
 import { signAccessToken } from '../../middleware/auth.js';
 
+export const DEMO_ACCOUNT_PHONES = [
+  '+966500000001',
+  '+966500000002',
+  '+966500000003',
+  '+966500000004',
+  '+966500000005',
+];
+
+export function isDemoAccountPhone(phone) {
+  return DEMO_ACCOUNT_PHONES.includes(phone);
+}
+
 function refreshExpiryDate() {
   const days = env.jwtRefreshTtl.endsWith('d') ? Number(env.jwtRefreshTtl.slice(0, -1)) : 30;
   return new Date(Date.now() + days * 24 * 60 * 60 * 1000);
@@ -16,8 +28,16 @@ export async function requestOtp(phoneInput) {
   const phone = normalizeSaudiPhone(phoneInput);
   if (!phone) throw badRequest('Enter a valid Saudi mobile number');
 
-  const useDevCode = Boolean(env.otpDevCode) && !env.isProd;
-  const code = useDevCode ? env.otpDevCode : randomOtp();
+  const consoleSms = env.smsProvider === 'console';
+  const demoLoginAllowed =
+    env.demoAccountsEnabled && isDemoAccountPhone(phone) && Boolean(env.otpDevCode);
+
+  if (env.isProd && consoleSms && !demoLoginAllowed) {
+    throw badRequest('SMS sign-in not available yet');
+  }
+
+  const useFixedCode = (!env.isProd && Boolean(env.otpDevCode)) || (env.isProd && demoLoginAllowed);
+  const code = useFixedCode ? env.otpDevCode : randomOtp();
   await prisma.otpChallenge.create({
     data: {
       phone,
@@ -27,14 +47,12 @@ export async function requestOtp(phoneInput) {
   });
 
   await getSmsProvider().sendOtp({ phone, code });
-  const showDemoCode = env.smsProvider === 'console' && !useDevCode;
   return {
     phone,
     expiresIn: env.otpTtlSeconds,
-    ...(showDemoCode ? { demoCode: code } : {}),
-    ...(useDevCode || env.isProd
-      ? {}
-      : { devHint: 'OTP is written to API logs when SMS_PROVIDER=console' }),
+    ...(!env.isProd && consoleSms && !useFixedCode
+      ? { devHint: 'OTP is written to API logs when SMS_PROVIDER=console' }
+      : {}),
   };
 }
 
