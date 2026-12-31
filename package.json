@@ -11,7 +11,8 @@
   ],
   "scripts": {
     "dev": "concurrently -n api,web -c green,cyan \"npm run dev -w @sabeel/api\" \"npm run dev -w @sabeel/web\"",
-    "start": "concurrently -n api,web -c green,cyan \"npm run start -w @sabeel/api\" \"npm run start -w @sabeel/web\"",
+    "build": "node scripts/host-build.mjs",
+    "start": "node scripts/host-start.mjs",
     "worker": "npm run worker -w @sabeel/api",
     "lint": "npm run lint -w @sabeel/api && npm run lint -w @sabeel/web",
     "test:e2e": "npm run test:e2e -w @sabeel/web",
@@ -24,6 +25,11 @@
     "db:migrate:deploy": "npm run db:migrate:deploy -w @sabeel/api",
     "db:seed": "npm run db:seed -w @sabeel/api",
     "db:reset": "npm run db:reset -w @sabeel/api"
+  },
+  "dependencies": {
+    "next": "^15.5.9",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",

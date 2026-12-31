@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { api, t } from '@/lib/api';
+import { api, getToken, t } from '@/lib/api';
 import { halalasToRiyals, riyalsToHalalas } from '@/lib/labels';
 import { useLocale } from './Providers';
 import { StatusMessage } from './StatusMessage';
@@ -46,9 +46,13 @@ export function ProductForm({ product }) {
       method: 'POST',
       body: { filename: file.name, contentType: file.type, folder: 'products' },
     });
+    const token = getToken();
     await fetch(signed.uploadUrl, {
       method: 'PUT',
-      headers: { 'Content-Type': file.type },
+      headers: {
+        'Content-Type': file.type,
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: file,
     });
     setForm((current) => ({ ...current, storageKey: signed.key }));

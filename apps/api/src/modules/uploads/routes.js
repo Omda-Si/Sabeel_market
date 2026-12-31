@@ -26,6 +26,7 @@ uploadsRouter.post(
 
 uploadsRouter.put(
   '/local/:key(*)',
+  requireAuth,
   express.raw({ type: '*/*', limit: '8mb' }),
   asyncHandler(async (req, res) => {
     const key = decodeURIComponent(req.params.key);

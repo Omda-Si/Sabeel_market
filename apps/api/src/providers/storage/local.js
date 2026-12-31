@@ -2,6 +2,16 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { env } from '../../config/env.js';
 import { randomToken } from '../../lib/crypto.js';
+import { badRequest } from '../../lib/errors.js';
+
+function resolveStoragePath(key) {
+  const root = path.resolve(env.storageLocalDir);
+  const dest = path.resolve(root, key);
+  if (dest !== root && !dest.startsWith(`${root}${path.sep}`)) {
+    throw badRequest('Invalid storage key');
+  }
+  return dest;
+}
 
 export const localStorageProvider = {
   name: 'local',
@@ -12,13 +22,13 @@ export const localStorageProvider = {
     return {
       key,
       method: 'PUT',
-      uploadUrl: `http://localhost:${env.port}/api/v1/uploads/local/${encodeURIComponent(key)}`,
+      uploadUrl: `/api/v1/uploads/local/${encodeURIComponent(key)}`,
       publicUrl: `${env.storagePublicBaseUrl}/${key}`,
       headers: { 'Content-Type': contentType || 'application/octet-stream' },
     };
   },
   async saveLocal(key, buffer) {
-    const dest = path.join(env.storageLocalDir, key);
+    const dest = resolveStoragePath(key);
     await fs.mkdir(path.dirname(dest), { recursive: true });
     await fs.writeFile(dest, buffer);
     return dest;

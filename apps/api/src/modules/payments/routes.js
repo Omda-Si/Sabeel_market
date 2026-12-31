@@ -36,7 +36,9 @@ paymentsRouter.post(
   '/mock/complete',
   validate({ body: z.object({ paymentId: z.string() }) }),
   asyncHandler(async (req, res) => {
-    if (env.isProd) throw forbidden('Mock payments are disabled in production');
+    if (env.isProd && env.paymentProvider !== 'mock') {
+      throw forbidden('Mock payments are disabled in production');
+    }
     const order = await completeMockPayment(req.body.paymentId);
     res.json({ ok: true, orderId: order.id, status: 'PAID' });
   }),
@@ -45,7 +47,9 @@ paymentsRouter.post(
 paymentsRouter.get(
   '/mock/complete',
   asyncHandler(async (req, res) => {
-    if (env.isProd) throw forbidden('Mock payments are disabled in production');
+    if (env.isProd && env.paymentProvider !== 'mock') {
+      throw forbidden('Mock payments are disabled in production');
+    }
     const order = await completeMockPayment(String(req.query.paymentId || ''));
     res.json({ ok: true, orderId: order.id, status: 'PAID' });
   }),

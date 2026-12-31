@@ -6,7 +6,7 @@ export const consoleSmsProvider = {
   name: 'console',
   async sendOtp({ phone, code }) {
     lastMessages.set(phone, { phone, code, sentAt: new Date().toISOString() });
-    logger.info({ phone, code }, 'DEV SMS OTP');
+    logger.info({ phone }, 'DEV SMS OTP sent');
     return { provider: 'console', id: `console-${Date.now()}` };
   },
   getLastMessage(phone) {
