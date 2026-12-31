@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test';
 
 async function login(page, phone) {
   await page.goto('/login');
-  await page.locator('input').first().fill(phone);
+  await page.getByLabel(/رقم الجوال|Phone/).fill(phone);
   await page.getByRole('button', { name: /إرسال الرمز|Send code/ }).click();
-  await page.locator('input').nth(1).fill('123456');
+  await page.getByLabel(/رمز التحقق|OTP/).fill('123456');
   await page.getByRole('button', { name: /تأكيد|Verify/ }).click();
   await expect(page).toHaveURL('/');
 }
@@ -35,10 +35,12 @@ test('catalog still loads when the site is opened on 127.0.0.1', async ({ page }
 
 test('buyer can browse, add to cart, and checkout in Arabic RTL', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'عربي' }).click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await page.getByRole('link', { name: /ابدأ التسوق|Start shopping/ }).click();
   await page.getByTestId('product-card').first().click();
   await page.getByRole('button', { name: /أضف إلى السلة|Add to cart/ }).click();
+  await page.getByRole('link', { name: /عرض السلة|View cart|السلة|Cart/ }).first().click();
   await expect(page).toHaveURL(/cart/);
   await login(page, '+966500000002');
   await page.goto('/checkout');
@@ -78,5 +80,5 @@ test('admin can approve a pending seller', async ({ page, request }) => {
     .getByRole('button', { name: /اعتماد|Approve/ })
     .first()
     .click();
-  await expect(page.getByText('APPROVED').first()).toBeVisible();
+  await expect(page.getByText(/معتمد|Approved/).first()).toBeVisible();
 });

@@ -8,14 +8,16 @@ const AuthContext = createContext(null);
 const CartContext = createContext(null);
 
 export function Providers({ children }) {
-  const [locale, setLocale] = useState('ar');
+  const [locale, setLocale] = useState('en');
   const [user, setUser] = useState(null);
+  const [ready, setReady] = useState(false);
   const [cart, setCart] = useState(null);
 
   useEffect(() => {
     const stored = window.localStorage.getItem('sabeel_locale');
     if (stored === 'en' || stored === 'ar') setLocale(stored);
     setUser(readStoredUser());
+    setReady(true);
   }, []);
 
   useEffect(() => {
@@ -40,17 +42,26 @@ export function Providers({ children }) {
   const auth = useMemo(
     () => ({
       user,
+      ready,
       async login(session) {
         saveSession(session);
         setUser(session.user);
         await refreshCart();
+      },
+      updateUser(nextUser) {
+        const refresh = window.localStorage.getItem('sabeel_refresh');
+        const access = window.localStorage.getItem('sabeel_access');
+        if (access && refresh) {
+          saveSession({ accessToken: access, refreshToken: refresh, user: nextUser });
+        }
+        setUser(nextUser);
       },
       logout() {
         clearSession();
         setUser(null);
       },
     }),
-    [user],
+    [user, ready],
   );
 
   return (

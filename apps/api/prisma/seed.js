@@ -263,7 +263,7 @@ async function main() {
         priceHalalas: 34900,
         stock: 9,
         options: { color: 'black', size: 'L' },
-        image: '/media/hero.jpg',
+        image: '/media/abaya.jpg',
       },
     ],
   });

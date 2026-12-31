@@ -18,6 +18,8 @@
     "playwright": "^1.66.1"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
+    "gsap": "^3.15.1",
     "next": "^15.5.9",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

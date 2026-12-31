@@ -9,16 +9,19 @@ export function StatusMessage({ error, empty, children }) {
     const normalized = typeof error === 'string' ? { message: error } : error;
     return (
       <div className="status-card" role="alert">
-        <strong>
-          {locale === 'en' ? 'This section is resting for a moment' : 'تعذر العرض الآن'}
-        </strong>
+        <strong>{locale === 'en' ? 'This page could not load' : 'تعذر عرض هذه الصفحة'}</strong>
         <p>{friendlyError(normalized, locale)}</p>
         {children}
       </div>
     );
   }
   if (empty) {
-    return <div className="status-card">{empty}</div>;
+    return (
+      <div className="status-card">
+        <p>{empty}</p>
+        {children}
+      </div>
+    );
   }
   return null;
 }

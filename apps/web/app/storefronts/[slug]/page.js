@@ -34,22 +34,32 @@ export default function StorefrontPage() {
       <div className="store-hero">
         <img src={storeImages[data.storefront.slug] || '/media/hands.jpg'} alt="" />
         <div>
-          <div className="eyebrow">
+          <div className="kicker">
             {data.storefront.sellerType === 'NGO'
-              ? t(locale, 'جمعية', 'NGO')
-              : t(locale, 'أسرة منتجة', 'Family')}
+              ? t(locale, 'جمعية موثّقة', 'Verified NGO')
+              : t(locale, 'أسرة منتجة موثّقة', 'Verified family')}
           </div>
-          <h1 className="page-title">
-            {t(locale, data.storefront.nameAr, data.storefront.nameEn)}
-          </h1>
+          <h1 className="page-title">{t(locale, data.storefront.nameAr, data.storefront.nameEn)}</h1>
           <p className="lede">{t(locale, data.storefront.storyAr, data.storefront.storyEn)}</p>
+          {data.storefront.causes?.length ? (
+            <p className="chip">
+              {data.storefront.causes.map((cause) => t(locale, cause.labelAr, cause.labelEn)).join(' · ')}
+            </p>
+          ) : null}
         </div>
       </div>
-      <div className="grid-3">
-        {data.products.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
+      <div className="section-head">
+        <h2>{t(locale, 'قطع المتجر', 'Store pieces')}</h2>
       </div>
+      {data.products.length === 0 ? (
+        <StatusMessage empty={t(locale, 'لا توجد قطع معروضة في هذا المتجر.', 'This store has no live pieces yet.')} />
+      ) : (
+        <div className="product-grid">
+          {data.products.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -3,8 +3,10 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, t } from '@/lib/api';
+import { halalasToRiyals, riyalsToHalalas } from '@/lib/labels';
 import { useLocale } from './Providers';
 import { StatusMessage } from './StatusMessage';
+import { Field } from './ui/Field';
 
 export function ProductForm({ product }) {
   const { locale } = useLocale();
@@ -21,7 +23,9 @@ export function ProductForm({ product }) {
     storyEn: product?.storyEn || '',
     categoryId: product?.category?.id || '',
     causeId: product?.cause?.id || '',
-    priceHalalas: product?.variants?.[0]?.priceHalalas || 10000,
+    priceSar: product?.variants?.[0]?.priceHalalas
+      ? halalasToRiyals(product.variants[0].priceHalalas)
+      : '100.00',
     stock: product?.variants?.[0]?.stock || 5,
     sku: product?.variants?.[0]?.sku || `SKU-${Date.now()}`,
     storageKey: product?.images?.[0]?.url || '',
@@ -30,8 +34,9 @@ export function ProductForm({ product }) {
   useEffect(() => {
     api('/api/v1/categories').then((data) => {
       setCategories(data.data);
-      if (!form.categoryId && data.data[0])
+      if (!form.categoryId && data.data[0]) {
         setForm((current) => ({ ...current, categoryId: data.data[0].id }));
+      }
     });
     api('/api/v1/causes').then((data) => setCauses(data.data));
   }, []);
@@ -63,7 +68,7 @@ export function ProductForm({ product }) {
       variants: [
         {
           sku: form.sku,
-          priceHalalas: Number(form.priceHalalas),
+          priceHalalas: riyalsToHalalas(form.priceSar),
           stock: Number(form.stock),
         },
       ],
@@ -82,36 +87,47 @@ export function ProductForm({ product }) {
 
   return (
     <form className="form" onSubmit={submit}>
-      <label>
-        {t(locale, 'العنوان بالعربية', 'Arabic title')}
+      <Field label={t(locale, 'العنوان بالعربية', 'Arabic title')}>
         <input
           value={form.titleAr}
           onChange={(event) => setForm({ ...form, titleAr: event.target.value })}
+          required
         />
-      </label>
-      <label>
-        {t(locale, 'العنوان بالإنجليزية', 'English title')}
+      </Field>
+      <Field label={t(locale, 'العنوان بالإنجليزية', 'English title')}>
         <input
           value={form.titleEn}
           onChange={(event) => setForm({ ...form, titleEn: event.target.value })}
+          required
         />
-      </label>
-      <label>
-        {t(locale, 'الوصف بالعربية', 'Arabic description')}
+      </Field>
+      <Field label={t(locale, 'الوصف بالعربية', 'Arabic description')}>
         <textarea
           value={form.descriptionAr}
           onChange={(event) => setForm({ ...form, descriptionAr: event.target.value })}
+          required
         />
-      </label>
-      <label>
-        {t(locale, 'الوصف بالإنجليزية', 'English description')}
+      </Field>
+      <Field label={t(locale, 'الوصف بالإنجليزية', 'English description')}>
         <textarea
           value={form.descriptionEn}
           onChange={(event) => setForm({ ...form, descriptionEn: event.target.value })}
+          required
         />
-      </label>
-      <label>
-        {t(locale, 'التصنيف', 'Category')}
+      </Field>
+      <Field label={t(locale, 'قصة القطعة بالعربية', 'Piece story in Arabic')}>
+        <textarea
+          value={form.storyAr}
+          onChange={(event) => setForm({ ...form, storyAr: event.target.value })}
+        />
+      </Field>
+      <Field label={t(locale, 'قصة القطعة بالإنجليزية', 'Piece story in English')}>
+        <textarea
+          value={form.storyEn}
+          onChange={(event) => setForm({ ...form, storyEn: event.target.value })}
+        />
+      </Field>
+      <Field label={t(locale, 'التصنيف', 'Category')}>
         <select
           value={form.categoryId}
           onChange={(event) => setForm({ ...form, categoryId: event.target.value })}
@@ -122,9 +138,8 @@ export function ProductForm({ product }) {
             </option>
           ))}
         </select>
-      </label>
-      <label>
-        {t(locale, 'الأثر', 'Cause')}
+      </Field>
+      <Field label={t(locale, 'الأثر', 'Cause')}>
         <select
           value={form.causeId}
           onChange={(event) => setForm({ ...form, causeId: event.target.value })}
@@ -136,31 +151,34 @@ export function ProductForm({ product }) {
             </option>
           ))}
         </select>
-      </label>
-      <label>
-        {t(locale, 'السعر بالهللة', 'Price in halalas')}
+      </Field>
+      <Field
+        label={t(locale, 'السعر بالريال', 'Price in SAR')}
+        hint={t(locale, 'أدخل السعر شاملاً الضريبة.', 'Enter the VAT-inclusive price.')}
+      >
         <input
           type="number"
-          value={form.priceHalalas}
-          onChange={(event) => setForm({ ...form, priceHalalas: event.target.value })}
+          min="1"
+          step="0.01"
+          value={form.priceSar}
+          onChange={(event) => setForm({ ...form, priceSar: event.target.value })}
         />
-      </label>
-      <label>
-        {t(locale, 'المخزون', 'Stock')}
+      </Field>
+      <Field label={t(locale, 'المخزون', 'Stock')}>
         <input
           type="number"
+          min="0"
           value={form.stock}
           onChange={(event) => setForm({ ...form, stock: event.target.value })}
         />
-      </label>
-      <label>
-        {t(locale, 'صورة المنتج', 'Product image')}
+      </Field>
+      <Field label={t(locale, 'صورة المنتج', 'Product image')}>
         <input
           type="file"
           accept="image/*"
           onChange={(event) => event.target.files[0] && upload(event.target.files[0])}
         />
-      </label>
+      </Field>
       {error ? <StatusMessage error={error} /> : null}
       <button className="primary-btn" type="submit">
         {t(locale, 'حفظ وإرسال للمراجعة', 'Save and submit for review')}

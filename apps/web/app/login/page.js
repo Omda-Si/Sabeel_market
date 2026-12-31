@@ -1,19 +1,26 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, t } from '@/lib/api';
 import { useAuth, useLocale } from '@/components/Providers';
 import { StatusMessage } from '@/components/StatusMessage';
+import { Field } from '@/components/ui/Field';
 
 export default function LoginPage() {
   const { locale } = useLocale();
   const { login } = useAuth();
   const router = useRouter();
-  const [phone, setPhone] = useState('+966500000002');
-  const [code, setCode] = useState('123456');
+  const [phone, setPhone] = useState('+966');
+  const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
+  const [nextPath, setNextPath] = useState('/');
+
+  useEffect(() => {
+    const value = new URLSearchParams(window.location.search).get('next');
+    if (value && value.startsWith('/') && !value.startsWith('//')) setNextPath(value);
+  }, []);
 
   async function requestOtp(event) {
     event.preventDefault();
@@ -36,31 +43,57 @@ export default function LoginPage() {
         token: null,
       });
       await login(session);
-      router.push('/');
+      router.push(nextPath);
     } catch (err) {
       setError(err);
     }
   }
 
   return (
-    <div className="shell section" style={{ maxWidth: 520 }}>
-      <h1 className="page-title">{t(locale, 'الدخول برقم الجوال', 'Sign in with your phone')}</h1>
-      <form className="form" onSubmit={sent ? verify : requestOtp}>
-        <label>
-          {t(locale, 'رقم الجوال', 'Phone')}
-          <input value={phone} onChange={(event) => setPhone(event.target.value)} />
-        </label>
-        {sent ? (
-          <label>
-            {t(locale, 'رمز التحقق', 'OTP')}
-            <input value={code} onChange={(event) => setCode(event.target.value)} />
-          </label>
-        ) : null}
-        {error ? <StatusMessage error={error} /> : null}
-        <button className="primary-btn" type="submit">
-          {sent ? t(locale, 'تأكيد', 'Verify') : t(locale, 'إرسال الرمز', 'Send code')}
-        </button>
-      </form>
+    <div className="shell section">
+      <div className="auth-layout">
+        <div className="auth-visual">
+          <img src="/media/prayer.jpg" alt={t(locale, 'ركن صلاة في بيت هادئ', 'A quiet prayer corner at home')} />
+        </div>
+        <div className="form auth-card">
+          <div className="kicker">{t(locale, 'المملكة العربية السعودية', 'Kingdom of Saudi Arabia')}</div>
+          <h1 className="page-title">{t(locale, 'الدخول برقم الجوال', 'Sign in with your phone')}</h1>
+          <p className="lede">
+            {t(
+              locale,
+              'أدخل رقمك بصيغة +966، ثم رمز التحقق الذي يصلك.',
+              'Enter your number in +966 format, then the verification code you receive.',
+            )}
+          </p>
+          <form onSubmit={sent ? verify : requestOtp}>
+            <Field label={t(locale, 'رقم الجوال', 'Phone')}>
+              <input
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                inputMode="tel"
+                autoComplete="tel"
+                dir="ltr"
+                required
+              />
+            </Field>
+            {sent ? (
+              <Field label={t(locale, 'رمز التحقق', 'OTP')}>
+                <input
+                  value={code}
+                  onChange={(event) => setCode(event.target.value)}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  required
+                />
+              </Field>
+            ) : null}
+            {error ? <StatusMessage error={error} /> : null}
+            <button className="primary-btn" type="submit">
+              {sent ? t(locale, 'تأكيد', 'Verify') : t(locale, 'إرسال الرمز', 'Send code')}
+            </button>
+          </form>
+        </div>
+      </div>
     </div>
   );
 }

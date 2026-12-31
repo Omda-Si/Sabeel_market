@@ -88,6 +88,34 @@ async function parse(response) {
   return data;
 }
 
+let refreshInFlight = null;
+
+async function refreshAccessToken() {
+  if (typeof window === 'undefined') return null;
+  if (refreshInFlight) return refreshInFlight;
+  refreshInFlight = (async () => {
+    const refreshToken = getRefreshToken();
+    if (!refreshToken) return null;
+    try {
+      const response = await fetch(`${apiBase()}/api/v1/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+        cache: 'no-store',
+      });
+      const data = await parse(response);
+      if (!data?.accessToken || !data?.refreshToken || !data?.user) return null;
+      saveSession(data);
+      return data.accessToken;
+    } catch {
+      return null;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+  return refreshInFlight;
+}
+
 export async function api(path, { method = 'GET', body, token, guest, headers } = {}) {
   const requestHeaders = { ...(headers || {}) };
   if (
@@ -103,13 +131,28 @@ export async function api(path, { method = 'GET', body, token, guest, headers } 
   const guestToken = guest === undefined ? getGuestToken() : guest;
   if (guestToken) requestHeaders['X-Guest-Token'] = guestToken;
 
-  const response = await fetch(`${apiBase()}${path}`, {
+  const requestBody =
+    body && requestHeaders['Content-Type'] === 'application/json' ? JSON.stringify(body) : body;
+
+  let response = await fetch(`${apiBase()}${path}`, {
     method,
     headers: requestHeaders,
-    body:
-      body && requestHeaders['Content-Type'] === 'application/json' ? JSON.stringify(body) : body,
+    body: requestBody,
     cache: 'no-store',
   });
+
+  if (response.status === 401 && token === undefined && access) {
+    const nextAccess = await refreshAccessToken();
+    if (nextAccess) {
+      requestHeaders.Authorization = `Bearer ${nextAccess}`;
+      response = await fetch(`${apiBase()}${path}`, {
+        method,
+        headers: requestHeaders,
+        body: requestBody,
+        cache: 'no-store',
+      });
+    }
+  }
 
   const data = await parse(response);
   if (data?.cart?.guestToken) setGuestToken(data.cart.guestToken);
