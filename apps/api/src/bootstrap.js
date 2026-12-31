@@ -25,9 +25,6 @@ export async function prepareRuntime() {
     throw new Error('Missing required environment variable: DATABASE_URL');
   }
 
-  if (process.env.CURSOR_APP_ID && !process.env.OTP_DEV_CODE) {
-    process.env.OTP_DEV_CODE = '123456';
-  }
   if (!process.env.PAYMENT_PROVIDER) {
     process.env.PAYMENT_PROVIDER = 'mock';
   }

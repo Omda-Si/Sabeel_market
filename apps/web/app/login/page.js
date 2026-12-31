@@ -14,6 +14,7 @@ export default function LoginPage() {
   const [phone, setPhone] = useState('+966');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
+  const [demoCode, setDemoCode] = useState('');
   const [error, setError] = useState('');
   const [nextPath, setNextPath] = useState('/');
 
@@ -26,7 +27,8 @@ export default function LoginPage() {
     event.preventDefault();
     setError('');
     try {
-      await api('/api/v1/auth/otp/request', { method: 'POST', body: { phone }, token: null });
+      const result = await api('/api/v1/auth/otp/request', { method: 'POST', body: { phone }, token: null });
+      setDemoCode(result.demoCode || '');
       setSent(true);
     } catch (err) {
       setError(err);
@@ -77,7 +79,14 @@ export default function LoginPage() {
               />
             </Field>
             {sent ? (
-              <Field label={t(locale, 'رمز التحقق', 'OTP')}>
+              <Field
+                label={t(locale, 'رمز التحقق', 'OTP')}
+                hint={
+                  demoCode
+                    ? t(locale, `رمز التجربة: ${demoCode}`, `Demo code: ${demoCode}`)
+                    : undefined
+                }
+              >
                 <input
                   value={code}
                   onChange={(event) => setCode(event.target.value)}

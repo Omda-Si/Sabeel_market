@@ -16,7 +16,8 @@ export async function requestOtp(phoneInput) {
   const phone = normalizeSaudiPhone(phoneInput);
   if (!phone) throw badRequest('Enter a valid Saudi mobile number');
 
-  const code = env.otpDevCode ? env.otpDevCode : randomOtp();
+  const useDevCode = Boolean(env.otpDevCode) && !env.isProd;
+  const code = useDevCode ? env.otpDevCode : randomOtp();
   await prisma.otpChallenge.create({
     data: {
       phone,
@@ -26,10 +27,12 @@ export async function requestOtp(phoneInput) {
   });
 
   await getSmsProvider().sendOtp({ phone, code });
+  const showDemoCode = env.smsProvider === 'console' && !useDevCode;
   return {
     phone,
     expiresIn: env.otpTtlSeconds,
-    ...(env.otpDevCode || env.isProd
+    ...(showDemoCode ? { demoCode: code } : {}),
+    ...(useDevCode || env.isProd
       ? {}
       : { devHint: 'OTP is written to API logs when SMS_PROVIDER=console' }),
   };

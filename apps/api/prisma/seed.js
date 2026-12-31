@@ -50,7 +50,12 @@ async function main() {
     (await prisma.category.findMany()).map((category) => [category.slug, category]),
   );
 
-  await upsertUser({ phone: '+966500000001', name: 'مشرف سبيل', roles: ['ADMIN', 'BUYER'] });
+  const hosted = Boolean(process.env.CURSOR_APP_ID);
+  await upsertUser({
+    phone: '+966500000001',
+    name: 'مشرف سبيل',
+    roles: hosted ? ['BUYER'] : ['ADMIN', 'BUYER'],
+  });
   const buyer = await upsertUser({
     phone: '+966500000002',
     name: 'نورة المشتري',
