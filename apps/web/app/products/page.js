@@ -155,8 +155,12 @@ function ProductsInner() {
               onChange={(event) => updateParam('sort', event.target.value)}
             >
               <option value="newest">{t(locale, 'الأحدث', 'Newest')}</option>
-              <option value="price_asc">{t(locale, 'السعر: من الأقل', 'Price: low to high')}</option>
-              <option value="price_desc">{t(locale, 'السعر: من الأعلى', 'Price: high to low')}</option>
+              <option value="price_asc">
+                {t(locale, 'السعر: من الأقل', 'Price: low to high')}
+              </option>
+              <option value="price_desc">
+                {t(locale, 'السعر: من الأعلى', 'Price: high to low')}
+              </option>
             </select>
           </Field>
         </aside>
@@ -193,7 +197,11 @@ function ProductsInner() {
                 {t(locale, 'السابق', 'Previous')}
               </Button>
               <span className="muted">
-                {t(locale, `صفحة ${page} من ${meta.pageCount}`, `Page ${page} of ${meta.pageCount}`)}
+                {t(
+                  locale,
+                  `صفحة ${page} من ${meta.pageCount}`,
+                  `Page ${page} of ${meta.pageCount}`,
+                )}
               </span>
               <Button
                 variant="secondary"

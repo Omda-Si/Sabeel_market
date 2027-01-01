@@ -38,7 +38,11 @@ export default function AdminSellersPage() {
       <PageHeader
         kicker={t(locale, 'الإدارة', 'Admin')}
         title={t(locale, 'توثيق البائعين', 'Seller verification')}
-        lede={t(locale, 'اعتمدي المتجر أو ارفضيه قبل أن يظهر للمشتري.', 'Approve or reject a store before buyers can see it.')}
+        lede={t(
+          locale,
+          'اعتمدي المتجر أو ارفضيه قبل أن يظهر للمشتري.',
+          'Approve or reject a store before buyers can see it.',
+        )}
       />
       <div className="section" style={{ paddingTop: 0 }}>
         <DashNav
@@ -85,7 +89,10 @@ export default function AdminSellersPage() {
                           </button>
                           {confirm === seller.id ? (
                             <>
-                              <Button variant="danger" onClick={() => verify(seller.id, 'REJECTED')}>
+                              <Button
+                                variant="danger"
+                                onClick={() => verify(seller.id, 'REJECTED')}
+                              >
                                 {t(locale, 'تأكيد الرفض', 'Confirm reject')}
                               </Button>
                               <Button variant="text" onClick={() => setConfirm(null)}>

@@ -47,11 +47,7 @@ export default function AccountPage() {
     setLoaded(false);
     setName(user.name || '');
     setForm((current) => ({ ...current, phone: current.phone || user.phone || '' }));
-    Promise.all([
-      api('/api/v1/auth/me'),
-      api('/api/v1/users/me/addresses'),
-      api('/api/v1/orders'),
-    ])
+    Promise.all([api('/api/v1/auth/me'), api('/api/v1/users/me/addresses'), api('/api/v1/orders')])
       .then(([me, addressData, orderData]) => {
         updateUser(me.user);
         setName(me.user.name || '');
@@ -207,7 +203,11 @@ export default function AccountPage() {
         <PageHeader
           kicker={t(locale, 'حسابك', 'Your account')}
           title={t(locale, 'حسابي', 'My account')}
-          lede={t(locale, 'سجّل الدخول لعرض الحساب والإعدادات والعناوين.', 'Sign in to view your account, settings, and addresses.')}
+          lede={t(
+            locale,
+            'سجّل الدخول لعرض الحساب والإعدادات والعناوين.',
+            'Sign in to view your account, settings, and addresses.',
+          )}
         />
         <div className="section" style={{ paddingTop: 0 }}>
           <Button href="/login?next=/account">{t(locale, 'دخول', 'Sign in')}</Button>
@@ -262,11 +262,19 @@ export default function AccountPage() {
             <h2>{t(locale, 'الملف والإعدادات', 'Profile and settings')}</h2>
             <form onSubmit={saveProfile}>
               <Field label={t(locale, 'الاسم', 'Name')}>
-                <input value={name} onChange={(event) => setName(event.target.value)} maxLength={80} />
+                <input
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  maxLength={80}
+                />
               </Field>
               <Field
                 label={t(locale, 'رقم الجوال', 'Phone')}
-                hint={t(locale, 'رقم الدخول لا يمكن تغييره من هنا.', 'The sign-in number cannot be changed here.')}
+                hint={t(
+                  locale,
+                  'رقم الدخول لا يمكن تغييره من هنا.',
+                  'The sign-in number cannot be changed here.',
+                )}
               >
                 <input value={user.phone} readOnly />
               </Field>
@@ -309,7 +317,9 @@ export default function AccountPage() {
               </p>
             ) : null}
             {loaded && !defaultAddress ? (
-              <p className="muted">{t(locale, 'لا يوجد عنوان محفوظ بعد.', 'No saved address yet.')}</p>
+              <p className="muted">
+                {t(locale, 'لا يوجد عنوان محفوظ بعد.', 'No saved address yet.')}
+              </p>
             ) : null}
             <div className="address-list">
               {addresses.map((address) => (
@@ -332,14 +342,28 @@ export default function AccountPage() {
                   </div>
                   <div className="address-actions">
                     {!address.isDefault ? (
-                      <button className="btn btn-secondary" type="button" disabled={busy} onClick={() => makeDefault(address.id)}>
+                      <button
+                        className="btn btn-secondary"
+                        type="button"
+                        disabled={busy}
+                        onClick={() => makeDefault(address.id)}
+                      >
                         {t(locale, 'اجعله افتراضياً', 'Make default')}
                       </button>
                     ) : null}
-                    <button className="btn btn-secondary" type="button" onClick={() => startEdit(address)}>
+                    <button
+                      className="btn btn-secondary"
+                      type="button"
+                      onClick={() => startEdit(address)}
+                    >
                       {t(locale, 'تعديل', 'Edit')}
                     </button>
-                    <button className="btn btn-danger" type="button" disabled={busy} onClick={() => removeAddress(address.id)}>
+                    <button
+                      className="btn btn-danger"
+                      type="button"
+                      disabled={busy}
+                      onClick={() => removeAddress(address.id)}
+                    >
                       {t(locale, 'حذف', 'Delete')}
                     </button>
                   </div>
@@ -348,10 +372,17 @@ export default function AccountPage() {
             </div>
 
             <form onSubmit={saveAddress}>
-              <h3>{editingId ? t(locale, 'تعديل العنوان', 'Edit address') : t(locale, 'إضافة عنوان', 'Add address')}</h3>
+              <h3>
+                {editingId
+                  ? t(locale, 'تعديل العنوان', 'Edit address')
+                  : t(locale, 'إضافة عنوان', 'Add address')}
+              </h3>
               <div className="account-fields">
                 <Field label={t(locale, 'اسم العنوان', 'Address label')}>
-                  <input value={form.label} onChange={(event) => setForm({ ...form, label: event.target.value })} />
+                  <input
+                    value={form.label}
+                    onChange={(event) => setForm({ ...form, label: event.target.value })}
+                  />
                 </Field>
                 <Field label={t(locale, 'اسم المستلم', 'Recipient name')}>
                   <input
@@ -368,19 +399,36 @@ export default function AccountPage() {
                   />
                 </Field>
                 <Field label={t(locale, 'المدينة', 'City')}>
-                  <input value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} required />
+                  <input
+                    value={form.city}
+                    onChange={(event) => setForm({ ...form, city: event.target.value })}
+                    required
+                  />
                 </Field>
                 <Field label={t(locale, 'الحي', 'District')}>
-                  <input value={form.district} onChange={(event) => setForm({ ...form, district: event.target.value })} />
+                  <input
+                    value={form.district}
+                    onChange={(event) => setForm({ ...form, district: event.target.value })}
+                  />
                 </Field>
                 <Field label={t(locale, 'الشارع', 'Street')}>
-                  <input value={form.street} onChange={(event) => setForm({ ...form, street: event.target.value })} required />
+                  <input
+                    value={form.street}
+                    onChange={(event) => setForm({ ...form, street: event.target.value })}
+                    required
+                  />
                 </Field>
                 <Field label={t(locale, 'المبنى', 'Building')}>
-                  <input value={form.building} onChange={(event) => setForm({ ...form, building: event.target.value })} />
+                  <input
+                    value={form.building}
+                    onChange={(event) => setForm({ ...form, building: event.target.value })}
+                  />
                 </Field>
                 <Field label={t(locale, 'الرمز البريدي', 'Postal code')}>
-                  <input value={form.postalCode} onChange={(event) => setForm({ ...form, postalCode: event.target.value })} />
+                  <input
+                    value={form.postalCode}
+                    onChange={(event) => setForm({ ...form, postalCode: event.target.value })}
+                  />
                 </Field>
                 <Field label={t(locale, 'العنوان الوطني', 'National address')}>
                   <input
@@ -392,7 +440,9 @@ export default function AccountPage() {
               </div>
               <div className="address-actions">
                 <button className="primary-btn" disabled={busy} type="submit">
-                  {editingId ? t(locale, 'حفظ التعديل', 'Save changes') : t(locale, 'حفظ العنوان', 'Save address')}
+                  {editingId
+                    ? t(locale, 'حفظ التعديل', 'Save changes')
+                    : t(locale, 'حفظ العنوان', 'Save address')}
                 </button>
                 {editingId ? (
                   <button className="btn btn-secondary" type="button" onClick={resetForm}>
@@ -438,7 +488,9 @@ export default function AccountPage() {
                   ? t(locale, 'لوحة البائع', 'Seller dashboard')
                   : t(locale, 'افتح متجرك', 'Open a store')}
               </Link>
-              {user.roles?.includes('ADMIN') ? <Link href="/admin">{t(locale, 'الإدارة', 'Admin')}</Link> : null}
+              {user.roles?.includes('ADMIN') ? (
+                <Link href="/admin">{t(locale, 'الإدارة', 'Admin')}</Link>
+              ) : null}
               <Link href="/about">{t(locale, 'كيف يعمل سبيل', 'How Sabeel works')}</Link>
               <Link href="/impact">{t(locale, 'الأثر', 'Impact')}</Link>
             </div>

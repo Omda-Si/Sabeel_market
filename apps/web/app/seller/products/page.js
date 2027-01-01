@@ -52,8 +52,12 @@ export default function SellerProductsPage() {
         {error ? <StatusMessage error={error} /> : null}
         {!products ? <div className="skeleton" style={{ height: 160 }} /> : null}
         {products && products.length === 0 ? (
-          <StatusMessage empty={t(locale, 'لم تضيفي أي قطعة بعد.', 'You have not added a piece yet.')}>
-            <Button href="/seller/products/new">{t(locale, 'أضيفي أول قطعة', 'Add the first piece')}</Button>
+          <StatusMessage
+            empty={t(locale, 'لم تضيفي أي قطعة بعد.', 'You have not added a piece yet.')}
+          >
+            <Button href="/seller/products/new">
+              {t(locale, 'أضيفي أول قطعة', 'Add the first piece')}
+            </Button>
           </StatusMessage>
         ) : null}
         {products && products.length > 0 ? (

@@ -33,14 +33,18 @@ export default function StorefrontsPage() {
       <div className="section" style={{ paddingTop: 0 }}>
         {error ? <StatusMessage error={error} /> : null}
         {!error && stores && stores.length === 0 ? (
-          <StatusMessage empty={t(locale, 'لا توجد متاجر معروضة حالياً.', 'No stores are live yet.')} />
+          <StatusMessage
+            empty={t(locale, 'لا توجد متاجر معروضة حالياً.', 'No stores are live yet.')}
+          />
         ) : null}
         <div className="maker-cards">
           {(stores || []).map((store) => (
             <Link key={store.id} href={`/storefronts/${store.slug}`} className="maker-tile">
               <img src={storeImages[store.slug] || '/media/hands.jpg'} alt="" />
               <div className="kicker">
-                {store.sellerType === 'NGO' ? t(locale, 'جمعية', 'NGO') : t(locale, 'أسرة منتجة', 'Family')}
+                {store.sellerType === 'NGO'
+                  ? t(locale, 'جمعية', 'NGO')
+                  : t(locale, 'أسرة منتجة', 'Family')}
               </div>
               <h3>{t(locale, store.nameAr, store.nameEn)}</h3>
               <p className="muted">{t(locale, store.storyAr, store.storyEn)}</p>

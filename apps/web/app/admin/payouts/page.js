@@ -43,7 +43,11 @@ export default function AdminPayoutsPage() {
       <PageHeader
         kicker={t(locale, 'الإدارة', 'Admin')}
         title={t(locale, 'المدفوعات', 'Payouts')}
-        lede={t(locale, 'تشغيل دورة الدفع ينشئ سجلات للمستحقات المتاحة.', 'Running a payout cycle creates records for available balances.')}
+        lede={t(
+          locale,
+          'تشغيل دورة الدفع ينشئ سجلات للمستحقات المتاحة.',
+          'Running a payout cycle creates records for available balances.',
+        )}
       />
       <div className="section" style={{ paddingTop: 0 }}>
         <DashNav

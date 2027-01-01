@@ -34,8 +34,14 @@ export default function DownloadPage() {
           </Link>
           <Link href="/products" className="store-badge">
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#34a853" d="M3.6 20.4 13.2 12 3.6 3.6A2 2 0 0 0 3 5v14a2 2 0 0 0 .6 1.4Z" />
-              <path fill="#fbbc04" d="m13.2 12 2.7-2.4 3.8 2.2c.8.4.8 1.6 0 2.1l-3.8 2.2L13.2 12Z" />
+              <path
+                fill="#34a853"
+                d="M3.6 20.4 13.2 12 3.6 3.6A2 2 0 0 0 3 5v14a2 2 0 0 0 .6 1.4Z"
+              />
+              <path
+                fill="#fbbc04"
+                d="m13.2 12 2.7-2.4 3.8 2.2c.8.4.8 1.6 0 2.1l-3.8 2.2L13.2 12Z"
+              />
               <path fill="#ea4335" d="M3.6 3.6 13.2 12l2.7-2.4-8.7-5c-.7-.4-1.5-.2-1.6 1Z" />
               <path fill="#4285f4" d="M3.6 20.4c.2 1.1 1 .1 1.6-.1l8-4.6L13.2 12 3.6 20.4Z" />
             </svg>

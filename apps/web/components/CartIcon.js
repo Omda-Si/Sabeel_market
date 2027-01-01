@@ -16,8 +16,22 @@ export function CartIcon({ size = 22 }) {
         strokeLinejoin="round"
       />
       <path d="M9.1 10.1h8.3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      <circle cx="9.4" cy="18.6" r="1.35" fill="var(--lime)" stroke="currentColor" strokeWidth="1.5" />
-      <circle cx="16.5" cy="18.6" r="1.35" fill="var(--lime)" stroke="currentColor" strokeWidth="1.5" />
+      <circle
+        cx="9.4"
+        cy="18.6"
+        r="1.35"
+        fill="var(--lime)"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="16.5"
+        cy="18.6"
+        r="1.35"
+        fill="var(--lime)"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
     </svg>
   );
 }

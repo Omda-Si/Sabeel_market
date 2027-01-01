@@ -1,15 +1,13 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startHostedApi } from './start-api.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const port = process.env.PORT || '3000';
 
-process.env.API_PROXY_TARGET = process.env.API_PROXY_TARGET || 'http://127.0.0.1:4000';
-process.env.API_PORT = process.env.API_PORT || '4000';
-
-await startHostedApi();
+process.env.SABEEL_EMBED_API = process.env.SABEEL_EMBED_API || '1';
+process.env.DEMO_ACCOUNTS_ENABLED = process.env.DEMO_ACCOUNTS_ENABLED || 'true';
+process.env.OTP_DEV_CODE = process.env.OTP_DEV_CODE || '123456';
 
 const web = spawn(
   process.platform === 'win32' ? 'npx.cmd' : 'npx',
@@ -19,7 +17,9 @@ const web = spawn(
     env: {
       ...process.env,
       PORT: String(port),
-      API_PROXY_TARGET: process.env.API_PROXY_TARGET,
+      SABEEL_EMBED_API: process.env.SABEEL_EMBED_API,
+      DEMO_ACCOUNTS_ENABLED: process.env.DEMO_ACCOUNTS_ENABLED,
+      OTP_DEV_CODE: process.env.OTP_DEV_CODE,
     },
     stdio: 'inherit',
   },

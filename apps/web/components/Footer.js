@@ -27,7 +27,15 @@ const SOCIALS = [
     labelEn: 'Sabeel on Instagram',
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="currentColor" strokeWidth="1.8" />
+        <rect
+          x="3.5"
+          y="3.5"
+          width="17"
+          height="17"
+          rx="5"
+          stroke="currentColor"
+          strokeWidth="1.8"
+        />
         <circle cx="12" cy="12" r="3.6" stroke="currentColor" strokeWidth="1.8" />
         <circle cx="17.2" cy="6.8" r="1" fill="currentColor" />
       </svg>
@@ -113,7 +121,9 @@ function StoreBadge({ store, locale }) {
         </svg>
       )}
       <span>
-        <small>{apple ? t(locale, 'حمّل من', 'Download on the') : t(locale, 'احصل عليه من', 'Get it on')}</small>
+        <small>
+          {apple ? t(locale, 'حمّل من', 'Download on the') : t(locale, 'احصل عليه من', 'Get it on')}
+        </small>
         <strong>{apple ? 'App Store' : 'Google Play'}</strong>
       </span>
     </Link>
@@ -170,7 +180,9 @@ export function Footer() {
         </div>
         <div>
           <strong>{t(locale, 'تابع سبيل', 'Follow Sabeel')}</strong>
-          <p>{t(locale, 'إكس وإنستغرام وباقي المنصات.', 'X, Instagram, and the other channels.')}</p>
+          <p>
+            {t(locale, 'إكس وإنستغرام وباقي المنصات.', 'X, Instagram, and the other channels.')}
+          </p>
           <div className="social-row">
             {SOCIALS.map((social) => (
               <a

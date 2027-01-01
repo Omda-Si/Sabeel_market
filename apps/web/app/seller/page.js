@@ -36,7 +36,10 @@ export default function SellerDashboardPage() {
   if (!user) {
     return (
       <div className="shell">
-        <PageHeader title={t(locale, 'لوحة البائع', 'Seller dashboard')} lede={t(locale, 'سجّل الدخول.', 'Please sign in.')} />
+        <PageHeader
+          title={t(locale, 'لوحة البائع', 'Seller dashboard')}
+          lede={t(locale, 'سجّل الدخول.', 'Please sign in.')}
+        />
         <div className="section" style={{ paddingTop: 0 }}>
           <Button href="/login">{t(locale, 'دخول', 'Sign in')}</Button>
         </div>

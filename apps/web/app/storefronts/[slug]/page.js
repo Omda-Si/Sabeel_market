@@ -39,11 +39,15 @@ export default function StorefrontPage() {
               ? t(locale, 'جمعية موثّقة', 'Verified NGO')
               : t(locale, 'أسرة منتجة موثّقة', 'Verified family')}
           </div>
-          <h1 className="page-title">{t(locale, data.storefront.nameAr, data.storefront.nameEn)}</h1>
+          <h1 className="page-title">
+            {t(locale, data.storefront.nameAr, data.storefront.nameEn)}
+          </h1>
           <p className="lede">{t(locale, data.storefront.storyAr, data.storefront.storyEn)}</p>
           {data.storefront.causes?.length ? (
             <p className="chip">
-              {data.storefront.causes.map((cause) => t(locale, cause.labelAr, cause.labelEn)).join(' · ')}
+              {data.storefront.causes
+                .map((cause) => t(locale, cause.labelAr, cause.labelEn))
+                .join(' · ')}
             </p>
           ) : null}
         </div>
@@ -52,7 +56,13 @@ export default function StorefrontPage() {
         <h2>{t(locale, 'قطع المتجر', 'Store pieces')}</h2>
       </div>
       {data.products.length === 0 ? (
-        <StatusMessage empty={t(locale, 'لا توجد قطع معروضة في هذا المتجر.', 'This store has no live pieces yet.')} />
+        <StatusMessage
+          empty={t(
+            locale,
+            'لا توجد قطع معروضة في هذا المتجر.',
+            'This store has no live pieces yet.',
+          )}
+        />
       ) : (
         <div className="product-grid">
           {data.products.map((product) => (

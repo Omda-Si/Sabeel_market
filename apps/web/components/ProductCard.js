@@ -8,7 +8,11 @@ export function ProductCard({ product, testId = 'product-card' }) {
   const { locale } = useLocale();
   const image = product.images?.[0]?.url;
   return (
-    <Link href={`/products/${product.slug}`} className="product-card" {...(testId ? { 'data-testid': testId } : {})}>
+    <Link
+      href={`/products/${product.slug}`}
+      className="product-card"
+      {...(testId ? { 'data-testid': testId } : {})}
+    >
       <div className="media">
         {image ? <img src={image} alt={t(locale, product.titleAr, product.titleEn)} /> : null}
         <span className="card-badge">{t(locale, 'حرفة', 'Craft')}</span>
@@ -27,7 +31,9 @@ export function ProductCard({ product, testId = 'product-card' }) {
         </span>
       </div>
       <div className="body">
-        <div className="maker">{t(locale, product.storefront?.nameAr, product.storefront?.nameEn)}</div>
+        <div className="maker">
+          {t(locale, product.storefront?.nameAr, product.storefront?.nameEn)}
+        </div>
         <strong>{t(locale, product.titleAr, product.titleEn)}</strong>
         <div className="price-row">
           <div className="price">{formatSar(product.minPriceHalalas, locale)}</div>
