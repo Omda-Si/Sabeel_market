@@ -60,7 +60,11 @@ export default function ImpactPage() {
                 <p className="muted">
                   {COPY[cause.slug]
                     ? t(locale, COPY[cause.slug][0], COPY[cause.slug][1])
-                    : t(locale, 'تصفح القطع المرتبطة بهذه القضية.', 'Browse pieces tied to this cause.')}
+                    : t(
+                        locale,
+                        'تصفح القطع المرتبطة بهذه القضية.',
+                        'Browse pieces tied to this cause.',
+                      )}
                 </p>
               </div>
             </Link>

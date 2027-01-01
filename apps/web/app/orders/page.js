@@ -26,7 +26,10 @@ export default function OrdersPage() {
   if (!user) {
     return (
       <div className="shell">
-        <PageHeader title={t(locale, 'طلباتي', 'My orders')} lede={t(locale, 'سجّل الدخول لعرض الطلبات.', 'Sign in to view orders.')} />
+        <PageHeader
+          title={t(locale, 'طلباتي', 'My orders')}
+          lede={t(locale, 'سجّل الدخول لعرض الطلبات.', 'Sign in to view orders.')}
+        />
         <div className="section" style={{ paddingTop: 0 }}>
           <Button href="/login">{t(locale, 'دخول', 'Sign in')}</Button>
         </div>
@@ -45,9 +48,17 @@ export default function OrdersPage() {
     <div className="shell">
       <PageHeader
         kicker={t(locale, 'حسابك', 'Your account')}
-        action={<Button href="/account" variant="secondary">{t(locale, 'حسابي', 'My account')}</Button>}
+        action={
+          <Button href="/account" variant="secondary">
+            {t(locale, 'حسابي', 'My account')}
+          </Button>
+        }
         title={t(locale, 'طلباتي', 'My orders')}
-        lede={t(locale, 'كل طلب قد يصل على أكثر من شحنة إذا تعددت الصانعات.', 'Each order may arrive in more than one shipment if several makers are involved.')}
+        lede={t(
+          locale,
+          'كل طلب قد يصل على أكثر من شحنة إذا تعددت الصانعات.',
+          'Each order may arrive in more than one shipment if several makers are involved.',
+        )}
       />
       <div className="section" style={{ paddingTop: 0 }}>
         {!orders ? <div className="skeleton" style={{ height: 180 }} /> : null}

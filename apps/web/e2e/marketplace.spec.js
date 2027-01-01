@@ -40,7 +40,10 @@ test('buyer can browse, add to cart, and checkout in Arabic RTL', async ({ page 
   await page.getByRole('link', { name: /ابدأ التسوق|Start shopping/ }).click();
   await page.getByTestId('product-card').first().click();
   await page.getByRole('button', { name: /أضف إلى السلة|Add to cart/ }).click();
-  await page.getByRole('link', { name: /عرض السلة|View cart|السلة|Cart/ }).first().click();
+  await page
+    .getByRole('link', { name: /عرض السلة|View cart|السلة|Cart/ })
+    .first()
+    .click();
   await expect(page).toHaveURL(/cart/);
   await login(page, '+966500000002');
   await page.goto('/checkout');

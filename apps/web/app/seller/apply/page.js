@@ -131,9 +131,14 @@ export default function SellerApplyPage() {
             />
           </Field>
           <fieldset style={{ border: 0, padding: 0, margin: '0 0 16px' }}>
-            <legend className="field-label">{t(locale, 'القضايا التي تدعمينها', 'Causes you support')}</legend>
+            <legend className="field-label">
+              {t(locale, 'القضايا التي تدعمينها', 'Causes you support')}
+            </legend>
             {causes.map((cause) => (
-              <label key={cause.id} style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
+              <label
+                key={cause.id}
+                style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}
+              >
                 <input
                   type="checkbox"
                   checked={form.causeIds.includes(cause.id)}

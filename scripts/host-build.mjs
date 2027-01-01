@@ -22,8 +22,11 @@ function run(command, args, extraEnv = {}) {
 await run('npm', ['run', 'db:generate']);
 
 // Build the root Next.js app so `.next` lands where the host expects it.
+// Embed the Express API in-process (no rewrite to a private hostname).
 await run(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['next', 'build'], {
-  API_PROXY_TARGET: process.env.API_PROXY_TARGET || 'http://127.0.0.1:4000',
+  SABEEL_EMBED_API: '1',
+  DEMO_ACCOUNTS_ENABLED: process.env.DEMO_ACCOUNTS_ENABLED || 'true',
+  OTP_DEV_CODE: process.env.OTP_DEV_CODE || '123456',
 });
 
 if (process.env.DATABASE_URL) {

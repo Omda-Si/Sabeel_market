@@ -21,7 +21,12 @@ function UserIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="12" cy="8" r="3.2" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path
+        d="M5 19c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -53,9 +58,13 @@ export function Header() {
       </a>
       <div className="top-bar">
         <div className="shell top-bar-inner">
-          <span>{t(locale, 'تسوق الحرفة، وادعم الصانع', 'Shop the craft, and support the maker')}</span>
+          <span>
+            {t(locale, 'تسوق الحرفة، وادعم الصانع', 'Shop the craft, and support the maker')}
+          </span>
           <div className="top-bar-links">
-            <Link href={user ? '/orders' : '/login'}>{t(locale, 'تتبع طلبك', 'Track your order')}</Link>
+            <Link href={user ? '/orders' : '/login'}>
+              {t(locale, 'تتبع طلبك', 'Track your order')}
+            </Link>
             <Link href="/about">{t(locale, 'مساعدة', 'Help')}</Link>
             <Link href={user ? '/account' : '/login'}>{t(locale, 'حسابي', 'Account')}</Link>
           </div>
@@ -130,17 +139,26 @@ export function Header() {
           </button>
         </div>
       </div>
-      <nav className="shell site-nav hide-mobile" aria-label={t(locale, 'التنقل الرئيسي', 'Primary')}>
+      <nav
+        className="shell site-nav hide-mobile"
+        aria-label={t(locale, 'التنقل الرئيسي', 'Primary')}
+      >
         <Link href="/" aria-current={pathname === '/' ? 'page' : undefined}>
           {t(locale, 'الرئيسية', 'Home')}
         </Link>
-        <Link href="/products" aria-current={pathname?.startsWith('/products') ? 'page' : undefined}>
+        <Link
+          href="/products"
+          aria-current={pathname?.startsWith('/products') ? 'page' : undefined}
+        >
           {t(locale, 'الأقسام', 'Categories')}
         </Link>
         <Link href="/impact" aria-current={pathname?.startsWith('/impact') ? 'page' : undefined}>
           {t(locale, 'عروض الأثر', 'Impact offers')}
         </Link>
-        <Link href="/storefronts" aria-current={pathname?.startsWith('/storefronts') ? 'page' : undefined}>
+        <Link
+          href="/storefronts"
+          aria-current={pathname?.startsWith('/storefronts') ? 'page' : undefined}
+        >
           {t(locale, 'الصانعات', 'Makers')}
         </Link>
         <Link href="/about" aria-current={pathname?.startsWith('/about') ? 'page' : undefined}>
