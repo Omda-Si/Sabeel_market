@@ -40,7 +40,7 @@ export function startHostedApi() {
         PORT: apiPort,
         API_HOST: '127.0.0.1',
         API_PROXY_TARGET: `http://127.0.0.1:${apiPort}`,
-        // Hosted: one shared demo buyer only (+966500000002). Never return OTP in responses.
+        // Hosted: demo buyer phone (+966500000002); each login is isolated. Never return OTP in responses.
         DEMO_ACCOUNTS_ENABLED: process.env.DEMO_ACCOUNTS_ENABLED || 'true',
         OTP_DEV_CODE: process.env.OTP_DEV_CODE || '123456',
       },

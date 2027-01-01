@@ -7,11 +7,12 @@ import { randomOtp, randomToken, sha256 } from '../../lib/crypto.js';
 import { getSmsProvider } from '../../providers/sms/index.js';
 import { signAccessToken } from '../../middleware/auth.js';
 
-/** Only this seeded buyer may use the shared demo OTP in production. */
+/** Public try-it phone for hosted demos. Each successful login gets an isolated buyer. */
 export const DEMO_BUYER_PHONE = '+966500000002';
 
 export function isDemoBuyerPhone(phone) {
-  return phone === DEMO_BUYER_PHONE;
+  const value = String(phone || '');
+  return value === DEMO_BUYER_PHONE || value.startsWith(`${DEMO_BUYER_PHONE}#`);
 }
 
 function refreshExpiryDate() {
@@ -20,7 +21,19 @@ function refreshExpiryDate() {
 }
 
 function demoLoginAllowed(phone) {
-  return env.demoAccountsEnabled && isDemoBuyerPhone(phone) && Boolean(env.otpDevCode);
+  return env.demoAccountsEnabled && phone === DEMO_BUYER_PHONE && Boolean(env.otpDevCode);
+}
+
+async function createIsolatedDemoBuyer({ locale }) {
+  return prisma.user.create({
+    data: {
+      // Unique per login so strangers do not share orders/addresses.
+      phone: `${DEMO_BUYER_PHONE}#${randomToken().slice(0, 16)}`,
+      name: 'Demo buyer',
+      locale: locale || 'ar',
+      roles: ['BUYER'],
+    },
+  });
 }
 
 export async function requestOtp(phoneInput) {
@@ -87,17 +100,20 @@ export async function verifyOtp({ phone: phoneInput, code, name, locale }) {
     data: { consumedAt: new Date() },
   });
 
-  const isSharedDemoBuyer = env.isProd && isDemoBuyerPhone(phone);
+  if (env.isProd && demoLoginAllowed(phone)) {
+    const demoUser = await createIsolatedDemoBuyer({ locale });
+    return issueTokens(demoUser);
+  }
+
   const user = await prisma.user.upsert({
     where: { phone },
     update: {
-      ...(name && !isSharedDemoBuyer ? { name } : {}),
+      ...(name ? { name } : {}),
       ...(locale ? { locale } : {}),
-      ...(isSharedDemoBuyer ? { roles: ['BUYER'], name: 'Shared demo buyer' } : {}),
     },
     create: {
       phone,
-      name: isSharedDemoBuyer ? 'Shared demo buyer' : name || null,
+      name: name || null,
       locale: locale || 'ar',
       roles: ['BUYER'],
     },
@@ -149,7 +165,8 @@ export async function logout(refreshToken) {
 export function publicUser(user) {
   return {
     id: user.id,
-    phone: user.phone,
+    // Never expose the internal per-login demo phone suffix to clients.
+    phone: isDemoBuyerPhone(user.phone) ? DEMO_BUYER_PHONE : user.phone,
     name: user.name,
     locale: user.locale,
     roles: user.roles,

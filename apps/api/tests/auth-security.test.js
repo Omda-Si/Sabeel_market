@@ -22,7 +22,7 @@ describe('auth OTP production safeguards', () => {
     await prisma.$disconnect();
   });
 
-  it('allows only the shared demo buyer with a fixed OTP in production console mode', async () => {
+  it('allows only the demo buyer phone with a fixed OTP in production console mode', async () => {
     env.isProd = true;
     env.demoAccountsEnabled = true;
     env.smsProvider = 'console';
@@ -52,10 +52,55 @@ describe('auth OTP production safeguards', () => {
       .send({ phone: '+966500000002', code: '123456' });
     expect(verified.status).toBe(200);
     expect(verified.body.user.roles).toEqual(['BUYER']);
-    expect(verified.body.user.name).toBe('Shared demo buyer');
+    expect(verified.body.user.name).toBe('Demo buyer');
+    expect(verified.body.user.phone).toBe('+966500000002');
   });
 
-  it('blocks seller applications from the shared demo buyer', async () => {
+  it('isolates each production demo login so visitors do not share account data', async () => {
+    env.isProd = true;
+    env.demoAccountsEnabled = true;
+    env.smsProvider = 'console';
+    env.otpDevCode = '123456';
+
+    await request(app).post('/api/v1/auth/otp/request').send({ phone: '+966500000002' });
+    const first = await request(app)
+      .post('/api/v1/auth/otp/verify')
+      .send({ phone: '+966500000002', code: '123456' });
+    expect(first.status).toBe(200);
+
+    await request(app).post('/api/v1/auth/otp/request').send({ phone: '+966500000002' });
+    const second = await request(app)
+      .post('/api/v1/auth/otp/verify')
+      .send({ phone: '+966500000002', code: '123456' });
+    expect(second.status).toBe(200);
+    expect(second.body.user.id).not.toBe(first.body.user.id);
+
+    await request(app)
+      .post('/api/v1/users/me/addresses')
+      .set('Authorization', `Bearer ${first.body.accessToken}`)
+      .send({
+        recipientName: 'First Demo',
+        phone: '+966500000002',
+        city: 'Riyadh',
+        street: 'Demo Street 1',
+        isDefault: true,
+      });
+
+    const firstAddresses = await request(app)
+      .get('/api/v1/users/me/addresses')
+      .set('Authorization', `Bearer ${first.body.accessToken}`);
+    const secondAddresses = await request(app)
+      .get('/api/v1/users/me/addresses')
+      .set('Authorization', `Bearer ${second.body.accessToken}`);
+
+    expect(firstAddresses.status).toBe(200);
+    expect(secondAddresses.status).toBe(200);
+    expect(firstAddresses.body.data?.length || firstAddresses.body.length || 0).toBeGreaterThan(0);
+    const secondList = secondAddresses.body.data || secondAddresses.body || [];
+    expect(Array.isArray(secondList) ? secondList.length : 0).toBe(0);
+  });
+
+  it('blocks seller applications from the demo buyer', async () => {
     env.isProd = true;
     env.demoAccountsEnabled = true;
     env.smsProvider = 'console';
@@ -71,7 +116,7 @@ describe('auth OTP production safeguards', () => {
       .set('Authorization', `Bearer ${session.body.accessToken}`)
       .send({ type: 'FAMILY', nameAr: 'تجربة', nameEn: 'Demo shop' });
     expect(apply.status).toBe(403);
-    expect(apply.body.error.message).toMatch(/shared demo buyer/i);
+    expect(apply.body.error.message).toMatch(/demo buyer/i);
   });
 
   it('blocks every phone in production console mode when demo accounts are disabled', async () => {
