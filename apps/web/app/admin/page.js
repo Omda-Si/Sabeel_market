@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useAuth, useLocale } from '@/components/Providers';
-import { DashNav } from '@/components/DashNav';
+import { AdminDashboard } from '@/components/AdminDashboard';
+import { AdminNav } from '@/components/AdminNav';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { t } from '@/lib/api';
@@ -28,37 +28,16 @@ export default function AdminHomePage() {
     <div className="shell">
       <PageHeader
         kicker={t(locale, 'الإدارة', 'Admin')}
-        title={t(locale, 'لوحة الإدارة', 'Admin')}
+        title={t(locale, 'مركز تحكم الإدارة', 'Admin control center')}
         lede={t(
           locale,
-          'راجعي البائعين والمنتجات والطلبات والمدفوعات.',
-          'Review sellers, products, orders, and payouts.',
+          'راجعي الطلبات والمتاجر والكتالوج والطلبات والمدفوعات.',
+          'Review applications, stores, the catalog, orders, and payouts.',
         )}
       />
       <div className="section" style={{ paddingTop: 0 }}>
-        <DashNav
-          links={[
-            { href: '/admin', label: t(locale, 'نظرة عامة', 'Overview') },
-            { href: '/admin/sellers', label: t(locale, 'توثيق البائعين', 'Seller verification') },
-            { href: '/admin/products', label: t(locale, 'مراجعة المنتجات', 'Product moderation') },
-            { href: '/admin/orders', label: t(locale, 'الطلبات', 'Orders') },
-            { href: '/admin/payouts', label: t(locale, 'المدفوعات', 'Payouts') },
-          ]}
-        />
-        <div className="about-grid">
-          <Link href="/admin/sellers">
-            <h2>{t(locale, 'توثيق البائعين', 'Seller verification')}</h2>
-            <p className="muted">
-              {t(locale, 'راجعي طلبات الأسر والجمعيات.', 'Review family and NGO applications.')}
-            </p>
-          </Link>
-          <Link href="/admin/products">
-            <h2>{t(locale, 'مراجعة المنتجات', 'Product moderation')}</h2>
-            <p className="muted">
-              {t(locale, 'اعتمدي المنتجات قبل ظهورها.', 'Approve products before they go live.')}
-            </p>
-          </Link>
-        </div>
+        <AdminNav locale={locale} />
+        <AdminDashboard locale={locale} />
       </div>
     </div>
   );

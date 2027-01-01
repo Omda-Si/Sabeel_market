@@ -7,6 +7,20 @@ import { requireAuth, requireRole } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import { productInclude, serializeProduct } from '../catalog/serialize.js';
 import { enqueue } from '../../jobs/queue.js';
+import {
+  createAdminProduct,
+  deleteAdminProduct,
+  getAdminOverview,
+  getAdminSystem,
+  listAdminAudit,
+  listAdminUsers,
+  listApplications,
+  listCatalogMeta,
+  listListings,
+  updateAdminOrderStatus,
+  updateAdminProduct,
+  updateAdminSeller,
+} from './service.js';
 
 export const adminRouter = Router();
 
@@ -182,5 +196,181 @@ adminRouter.get(
       take: 100,
     });
     res.json({ data: logs });
+  }),
+);
+
+adminRouter.get(
+  '/overview',
+  asyncHandler(async (_req, res) => {
+    res.json(await getAdminOverview());
+  }),
+);
+
+adminRouter.get(
+  '/users',
+  asyncHandler(async (_req, res) => {
+    res.json({ data: await listAdminUsers() });
+  }),
+);
+
+adminRouter.get(
+  '/applications',
+  asyncHandler(async (req, res) => {
+    res.json({
+      data: await listApplications({ q: req.query.q, status: req.query.status }),
+    });
+  }),
+);
+
+adminRouter.post(
+  '/applications/:id/approve',
+  validate({ params: z.object({ id: z.string() }) }),
+  asyncHandler(async (req, res) => {
+    const seller = await updateAdminSeller(req.user.id, req.params.id, {
+      verificationStatus: 'APPROVED',
+    });
+    res.json({ seller });
+  }),
+);
+
+adminRouter.post(
+  '/applications/:id/reject',
+  validate({
+    params: z.object({ id: z.string() }),
+    body: z.object({ reason: z.string().max(240).optional() }),
+  }),
+  asyncHandler(async (req, res) => {
+    const seller = await updateAdminSeller(req.user.id, req.params.id, {
+      verificationStatus: 'REJECTED',
+      verificationNote: req.body.reason,
+    });
+    res.json({ seller });
+  }),
+);
+
+adminRouter.patch(
+  '/sellers/:id',
+  validate({
+    params: z.object({ id: z.string() }),
+    body: z.object({
+      nameEn: z.string().min(1).max(120).optional(),
+      nameAr: z.string().min(1).max(120).optional(),
+      storyEn: z.string().max(2000).optional(),
+      storyAr: z.string().max(2000).optional(),
+      commissionBps: z.number().int().min(0).max(10000).optional(),
+      verificationStatus: z.enum(['PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED']).optional(),
+      verificationNote: z.string().max(240).optional(),
+    }),
+  }),
+  asyncHandler(async (req, res) => {
+    const seller = await updateAdminSeller(req.user.id, req.params.id, req.body);
+    res.json({ seller });
+  }),
+);
+
+adminRouter.get(
+  '/listings',
+  asyncHandler(async (req, res) => {
+    res.json({
+      data: await listListings({
+        q: req.query.q,
+        categoryId: req.query.categoryId,
+        sellerId: req.query.sellerId,
+        status: req.query.status,
+        visibility: req.query.visibility,
+        halal: req.query.halal,
+      }),
+    });
+  }),
+);
+
+adminRouter.post(
+  '/listings',
+  validate({
+    body: z.object({
+      sellerId: z.string(),
+      categoryId: z.string(),
+      causeId: z.string().nullable().optional(),
+      titleEn: z.string().min(1).max(160),
+      titleAr: z.string().min(1).max(160),
+      descriptionEn: z.string().optional(),
+      descriptionAr: z.string().optional(),
+      storyEn: z.string().optional(),
+      storyAr: z.string().optional(),
+      priceHalalas: z.number().int().positive(),
+      stock: z.number().int().nonnegative().optional(),
+      sku: z.string().max(40).optional(),
+    }),
+  }),
+  asyncHandler(async (req, res) => {
+    const listing = await createAdminProduct(req.user.id, req.body);
+    res.status(201).json(listing);
+  }),
+);
+
+adminRouter.patch(
+  '/listings/:id',
+  validate({
+    params: z.object({ id: z.string() }),
+    body: z.object({
+      titleEn: z.string().min(1).max(160).optional(),
+      titleAr: z.string().min(1).max(160).optional(),
+      descriptionEn: z.string().optional(),
+      descriptionAr: z.string().optional(),
+      storyEn: z.string().optional(),
+      storyAr: z.string().optional(),
+      categoryId: z.string().optional(),
+      causeId: z.string().nullable().optional(),
+      priceHalalas: z.number().int().positive().optional(),
+      stock: z.number().int().nonnegative().optional(),
+      listingStatus: z.enum(['visible', 'hidden']).optional(),
+      halalVerified: z.boolean().optional(),
+      status: z.enum(['DRAFT', 'IN_REVIEW', 'LIVE', 'REJECTED', 'ARCHIVED']).optional(),
+      halalReviewNote: z.string().max(400).optional(),
+    }),
+  }),
+  asyncHandler(async (req, res) => {
+    res.json(await updateAdminProduct(req.user.id, req.params.id, req.body));
+  }),
+);
+
+adminRouter.delete(
+  '/listings/:id',
+  validate({ params: z.object({ id: z.string() }) }),
+  asyncHandler(async (req, res) => {
+    res.json(await deleteAdminProduct(req.user.id, req.params.id));
+  }),
+);
+
+adminRouter.patch(
+  '/orders/:id/status',
+  validate({
+    params: z.object({ id: z.string() }),
+    body: z.object({ status: z.enum(['CANCELLED']) }),
+  }),
+  asyncHandler(async (req, res) => {
+    const order = await updateAdminOrderStatus(req.user.id, req.params.id, req.body.status);
+    res.json({ order });
+  }),
+);
+
+adminRouter.get(
+  '/system',
+  asyncHandler(async (_req, res) => {
+    res.json(await getAdminSystem());
+  }),
+);
+
+adminRouter.get(
+  '/audit',
+  asyncHandler(async (_req, res) => {
+    res.json({ data: await listAdminAudit() });
+  }),
+);
+
+adminRouter.get(
+  '/catalog-meta',
+  asyncHandler(async (_req, res) => {
+    res.json(await listCatalogMeta());
   }),
 );

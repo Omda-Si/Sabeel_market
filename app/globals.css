@@ -2377,3 +2377,66 @@ th {
     animation: none !important;
   }
 }
+
+/* Admin dashboard only */
+.admin-dashboard {
+  display: grid;
+  gap: 16px;
+}
+
+.admin-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-pill {
+  border: 0;
+  color: var(--muted);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+}
+
+.admin-pill.is-active,
+.admin-pill[aria-selected='true'] {
+  color: #f4f8f6;
+  background: var(--teal);
+}
+
+.admin-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.admin-kpi {
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.admin-kpi strong {
+  display: block;
+  font-size: 1.5rem;
+}
+
+.admin-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-pill {
+    transition: none;
+  }
+}
