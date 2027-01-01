@@ -24,7 +24,11 @@ export default function AdminOrdersPage() {
       <PageHeader
         kicker={t(locale, 'الإدارة', 'Admin')}
         title={t(locale, 'الطلبات', 'Orders')}
-        lede={t(locale, 'آخر الطلبات في السوق، مع حالتها وإجماليها.', 'Latest marketplace orders, with status and total.')}
+        lede={t(
+          locale,
+          'آخر الطلبات في السوق، مع حالتها وإجماليها.',
+          'Latest marketplace orders, with status and total.',
+        )}
       />
       <div className="section" style={{ paddingTop: 0 }}>
         <DashNav

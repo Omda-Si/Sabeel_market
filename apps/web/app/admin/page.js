@@ -29,7 +29,11 @@ export default function AdminHomePage() {
       <PageHeader
         kicker={t(locale, 'الإدارة', 'Admin')}
         title={t(locale, 'لوحة الإدارة', 'Admin')}
-        lede={t(locale, 'راجعي البائعين والمنتجات والطلبات والمدفوعات.', 'Review sellers, products, orders, and payouts.')}
+        lede={t(
+          locale,
+          'راجعي البائعين والمنتجات والطلبات والمدفوعات.',
+          'Review sellers, products, orders, and payouts.',
+        )}
       />
       <div className="section" style={{ paddingTop: 0 }}>
         <DashNav
@@ -44,11 +48,15 @@ export default function AdminHomePage() {
         <div className="about-grid">
           <Link href="/admin/sellers">
             <h2>{t(locale, 'توثيق البائعين', 'Seller verification')}</h2>
-            <p className="muted">{t(locale, 'راجعي طلبات الأسر والجمعيات.', 'Review family and NGO applications.')}</p>
+            <p className="muted">
+              {t(locale, 'راجعي طلبات الأسر والجمعيات.', 'Review family and NGO applications.')}
+            </p>
           </Link>
           <Link href="/admin/products">
             <h2>{t(locale, 'مراجعة المنتجات', 'Product moderation')}</h2>
-            <p className="muted">{t(locale, 'اعتمدي المنتجات قبل ظهورها.', 'Approve products before they go live.')}</p>
+            <p className="muted">
+              {t(locale, 'اعتمدي المنتجات قبل ظهورها.', 'Approve products before they go live.')}
+            </p>
           </Link>
         </div>
       </div>

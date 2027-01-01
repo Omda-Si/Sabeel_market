@@ -9,8 +9,12 @@ import { optionalAuth, requireAuth, requireSellerRole } from '../../middleware/a
 import { validate } from '../../middleware/validate.js';
 import { getSearchProvider } from '../../providers/search/index.js';
 import { productInclude, serializeProduct } from './serialize.js';
+import { assertOwnedStorageKeys } from '../../lib/storageKeys.js';
 
 export const catalogRouter = Router();
+
+export const PRODUCT_SORT_WHITELIST = ['newest', 'price_asc', 'price_desc'];
+export const PRODUCT_PAGE_MAX = 24;
 
 const listQuerySchema = z.object({
   page: z.string().optional(),
@@ -165,7 +169,10 @@ catalogRouter.get(
   '/products',
   validate({ query: listQuerySchema }),
   asyncHandler(async (req, res) => {
-    const { page, limit, skip } = parsePagination(req.query);
+    const { page, limit, skip } = parsePagination(req.query, {
+      defaultLimit: 20,
+      maxLimit: PRODUCT_PAGE_MAX,
+    });
     const search = getSearchProvider();
     const where = {
       status: 'LIVE',
@@ -193,25 +200,37 @@ catalogRouter.get(
       };
     }
 
-    const sort = req.query.sort || 'newest';
+    const sort = PRODUCT_SORT_WHITELIST.includes(req.query.sort) ? req.query.sort : 'newest';
     let products;
     let total;
 
     if (sort === 'price_asc' || sort === 'price_desc') {
-      const all = await prisma.product.findMany({
-        where,
+      const direction = sort === 'price_asc' ? 'asc' : 'desc';
+      const [matched, grouped] = await Promise.all([
+        prisma.product.count({ where }),
+        prisma.productVariant.groupBy({
+          by: ['productId'],
+          where: { product: where },
+          _min: { priceHalalas: true },
+          orderBy: { _min: { priceHalalas: direction } },
+          skip,
+          take: limit,
+        }),
+      ]);
+      total = matched;
+      const pageIds = grouped.map((row) => row.productId);
+      const found = await prisma.product.findMany({
+        where: { id: { in: pageIds } },
         include: productInclude,
       });
-      const serialized = all
-        .map((product) => serializeProduct(product))
-        .sort((a, b) =>
-          sort === 'price_asc'
-            ? a.minPriceHalalas - b.minPriceHalalas
-            : b.minPriceHalalas - a.minPriceHalalas,
-        );
-      total = serialized.length;
-      products = serialized.slice(skip, skip + limit);
-      res.json(paginated(products, { page, limit, total }));
+      const byId = new Map(found.map((product) => [product.id, product]));
+      products = pageIds.map((id) => byId.get(id)).filter(Boolean);
+      res.json(
+        paginated(
+          products.map((product) => serializeProduct(product)),
+          { page, limit, total },
+        ),
+      );
       return;
     }
 
@@ -301,6 +320,11 @@ catalogRouter.post(
   validate({ body: productWriteSchema }),
   asyncHandler(async (req, res) => {
     const seller = await requireApprovedSeller(req.user.id);
+    await assertOwnedStorageKeys(
+      req.user.id,
+      (req.body.images || []).map((image) => image.storageKey),
+      { folders: ['products', 'storefronts', 'misc'] },
+    );
     const slugBase = slugify(req.body.titleEn) || slugify(req.body.titleAr) || 'product';
     const slug = `${slugBase}-${Date.now().toString(36)}`;
     const product = await prisma.product.create({
@@ -359,6 +383,18 @@ catalogRouter.patch(
     });
     if (!product) throw notFound('Product not found');
     if (product.status === 'ARCHIVED') throw badRequest('Archived products cannot be edited');
+    if (req.body.images) {
+      const existingImages = await prisma.productImage.findMany({
+        where: { productId: product.id },
+        select: { storageKey: true },
+      });
+      const existingKeys = new Set(existingImages.map((image) => image.storageKey));
+      await assertOwnedStorageKeys(
+        req.user.id,
+        req.body.images.map((image) => image.storageKey).filter((key) => !existingKeys.has(key)),
+        { folders: ['products', 'storefronts', 'misc'] },
+      );
+    }
 
     const updated = await prisma.$transaction(async (tx) => {
       if (req.body.variants) {

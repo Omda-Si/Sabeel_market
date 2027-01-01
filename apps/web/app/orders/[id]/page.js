@@ -54,8 +54,18 @@ export default function OrderDetailPage() {
           <div className="track-steps">
             {[
               [t(locale, 'تم الطلب', 'Placed'), true],
-              [t(locale, 'مدفوع', 'Paid'), ['PAID', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'COMPLETED'].includes(order.status)],
-              [t(locale, 'تجهيز', 'Packed'), ['CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'COMPLETED'].includes(order.status)],
+              [
+                t(locale, 'مدفوع', 'Paid'),
+                ['PAID', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'COMPLETED'].includes(
+                  order.status,
+                ),
+              ],
+              [
+                t(locale, 'تجهيز', 'Packed'),
+                ['CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'COMPLETED'].includes(
+                  order.status,
+                ),
+              ],
               [t(locale, 'تسليم', 'Delivered'), ['DELIVERED', 'COMPLETED'].includes(order.status)],
             ].map(([label, done]) => (
               <div key={label} className={done ? 'is-done' : ''}>
@@ -71,7 +81,8 @@ export default function OrderDetailPage() {
           </p>
         ) : null}
         <p>
-          {t(locale, 'الشامل', 'Total')}: <span className="price">{formatSar(order.grandTotalHalalas, locale)}</span>
+          {t(locale, 'الشامل', 'Total')}:{' '}
+          <span className="price">{formatSar(order.grandTotalHalalas, locale)}</span>
         </p>
         {order.shippingHalalas ? (
           <p className="muted">
@@ -87,7 +98,9 @@ export default function OrderDetailPage() {
                 <div>
                   {t(locale, item.productTitleAr, item.productTitleEn)} × {item.quantity}
                 </div>
-                <div className="price">{formatSar(item.unitPriceHalalas * item.quantity, locale)}</div>
+                <div className="price">
+                  {formatSar(item.unitPriceHalalas * item.quantity, locale)}
+                </div>
               </div>
             ))}
             {sellerOrder.shipment ? (
@@ -95,7 +108,9 @@ export default function OrderDetailPage() {
                 {sellerOrder.shipment.courier} · {sellerOrder.shipment.trackingNumber}
               </p>
             ) : (
-              <p className="muted">{t(locale, 'بانتظار تجهيز الشحنة.', 'Waiting for the shipment to be prepared.')}</p>
+              <p className="muted">
+                {t(locale, 'بانتظار تجهيز الشحنة.', 'Waiting for the shipment to be prepared.')}
+              </p>
             )}
           </section>
         ))}

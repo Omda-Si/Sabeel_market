@@ -50,6 +50,7 @@ async function main() {
   });
   await req('/api/v1/payments/mock/complete', {
     method: 'POST',
+    token: buyer.accessToken,
     body: { paymentId: checkout.payment.id },
   });
   const orders = await req('/api/v1/orders', { token: buyer.accessToken });

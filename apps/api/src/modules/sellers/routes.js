@@ -2,11 +2,13 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../../lib/db.js';
 import { asyncHandler } from '../../lib/asyncHandler.js';
-import { badRequest, conflict, notFound } from '../../lib/errors.js';
+import { badRequest, conflict, forbidden, notFound } from '../../lib/errors.js';
 import { slugify } from '../../lib/slug.js';
 import { requireAuth, requireSellerRole } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import { env } from '../../config/env.js';
+import { assertOwnedStorageKeys } from '../../lib/storageKeys.js';
+import { isDemoBuyerPhone } from '../auth/service.js';
 
 export const sellersRouter = Router();
 
@@ -36,11 +38,19 @@ sellersRouter.post(
   requireAuth,
   validate({ body: applySchema }),
   asyncHandler(async (req, res) => {
+    if (isDemoBuyerPhone(req.user.phone)) {
+      throw forbidden('The shared demo buyer account cannot apply to sell');
+    }
     const existing = await prisma.seller.findUnique({ where: { ownerUserId: req.user.id } });
     if (existing) throw conflict('Seller application already exists');
     if (req.body.type === 'NGO' && !req.body.registrationNumber) {
       throw badRequest('NGO registration number is required');
     }
+    await assertOwnedStorageKeys(
+      req.user.id,
+      (req.body.documents || []).map((doc) => doc.storageKey),
+      { folders: ['documents', 'misc'] },
+    );
 
     const role = req.body.type === 'NGO' ? 'NGO' : 'SELLER';
     const slugBase = slugify(req.body.nameEn) || 'store';

@@ -7,16 +7,35 @@ import { randomOtp, randomToken, sha256 } from '../../lib/crypto.js';
 import { getSmsProvider } from '../../providers/sms/index.js';
 import { signAccessToken } from '../../middleware/auth.js';
 
+/** Only this seeded buyer may use the shared demo OTP in production. */
+export const DEMO_BUYER_PHONE = '+966500000002';
+
+export function isDemoBuyerPhone(phone) {
+  return phone === DEMO_BUYER_PHONE;
+}
+
 function refreshExpiryDate() {
   const days = env.jwtRefreshTtl.endsWith('d') ? Number(env.jwtRefreshTtl.slice(0, -1)) : 30;
   return new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+}
+
+function demoLoginAllowed(phone) {
+  return env.demoAccountsEnabled && isDemoBuyerPhone(phone) && Boolean(env.otpDevCode);
 }
 
 export async function requestOtp(phoneInput) {
   const phone = normalizeSaudiPhone(phoneInput);
   if (!phone) throw badRequest('Enter a valid Saudi mobile number');
 
-  const code = env.otpDevCode && !env.isProd ? env.otpDevCode : randomOtp();
+  const consoleSms = env.smsProvider === 'console';
+  const allowDemo = demoLoginAllowed(phone);
+
+  if (env.isProd && consoleSms && !allowDemo) {
+    throw badRequest('SMS sign-in not available yet');
+  }
+
+  const useFixedCode = (!env.isProd && Boolean(env.otpDevCode)) || (env.isProd && allowDemo);
+  const code = useFixedCode ? env.otpDevCode : randomOtp();
   await prisma.otpChallenge.create({
     data: {
       phone,
@@ -29,13 +48,19 @@ export async function requestOtp(phoneInput) {
   return {
     phone,
     expiresIn: env.otpTtlSeconds,
-    ...(env.isProd ? {} : { devHint: 'OTP is written to API logs when SMS_PROVIDER=console' }),
+    ...(!env.isProd && consoleSms && !useFixedCode
+      ? { devHint: 'OTP is written to API logs when SMS_PROVIDER=console' }
+      : {}),
   };
 }
 
 export async function verifyOtp({ phone: phoneInput, code, name, locale }) {
   const phone = normalizeSaudiPhone(phoneInput);
   if (!phone) throw badRequest('Enter a valid Saudi mobile number');
+
+  if (env.isProd && env.smsProvider === 'console' && !demoLoginAllowed(phone)) {
+    throw badRequest('SMS sign-in not available yet');
+  }
 
   const challenge = await prisma.otpChallenge.findFirst({
     where: { phone, consumedAt: null },
@@ -62,15 +87,17 @@ export async function verifyOtp({ phone: phoneInput, code, name, locale }) {
     data: { consumedAt: new Date() },
   });
 
+  const isSharedDemoBuyer = env.isProd && isDemoBuyerPhone(phone);
   const user = await prisma.user.upsert({
     where: { phone },
     update: {
-      ...(name ? { name } : {}),
+      ...(name && !isSharedDemoBuyer ? { name } : {}),
       ...(locale ? { locale } : {}),
+      ...(isSharedDemoBuyer ? { roles: ['BUYER'], name: 'Shared demo buyer' } : {}),
     },
     create: {
       phone,
-      name: name || null,
+      name: isSharedDemoBuyer ? 'Shared demo buyer' : name || null,
       locale: locale || 'ar',
       roles: ['BUYER'],
     },

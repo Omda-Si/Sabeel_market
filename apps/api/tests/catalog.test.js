@@ -75,4 +75,14 @@ describe('catalog listing, filters, and search', () => {
     const response = await request(app).get('/api/v1/products?sellerType=SHOP');
     expect(response.status).toBe(400);
   });
+
+  it('rejects non-whitelisted sort values and caps page size', async () => {
+    await seedCatalog();
+    const badSort = await request(app).get('/api/v1/products?sort=discount');
+    expect(badSort.status).toBe(400);
+
+    const capped = await request(app).get('/api/v1/products?limit=999');
+    expect(capped.status).toBe(200);
+    expect(capped.body.meta.limit).toBeLessThanOrEqual(24);
+  });
 });

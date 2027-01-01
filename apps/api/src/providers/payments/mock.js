@@ -1,4 +1,5 @@
-import { randomToken } from '../../lib/crypto.js';
+import { env } from '../../config/env.js';
+import { randomToken, timingSafeEqual } from '../../lib/crypto.js';
 
 export const mockPaymentProvider = {
   name: 'mock',
@@ -7,22 +8,25 @@ export const mockPaymentProvider = {
     return {
       provider: 'mock',
       providerRef,
-      checkoutUrl: `http://localhost:4000/api/v1/payments/mock/complete?paymentId=${paymentId}`,
+      checkoutUrl: `/api/v1/payments/mock/complete?paymentId=${paymentId}`,
       publishableKey: null,
       amountHalalas,
       orderId,
     };
   },
   verifyWebhook({ body, headers }) {
-    const secret = headers['x-webhook-secret'] || body?.secret_token;
-    return Boolean(secret);
+    const incoming = headers['x-webhook-secret'] || body?.secret_token || '';
+    if (!env.moyasarWebhookSecret) return false;
+    return timingSafeEqual(String(incoming), env.moyasarWebhookSecret);
   },
   parseWebhook(body) {
+    const amount = Number(body.amountHalalas);
     return {
       eventId: body.id || body.eventId,
       paymentRef: body.paymentRef || body.providerRef,
       status: body.status,
-      amountHalalas: body.amountHalalas,
+      amountHalalas: Number.isInteger(amount) ? amount : null,
+      currency: body.currency || 'SAR',
     };
   },
 };

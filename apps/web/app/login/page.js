@@ -7,6 +7,11 @@ import { useAuth, useLocale } from '@/components/Providers';
 import { StatusMessage } from '@/components/StatusMessage';
 import { Field } from '@/components/ui/Field';
 
+const SHARED_DEMO_BUYER = {
+  phone: '+966500000002',
+  otp: '123456',
+};
+
 export default function LoginPage() {
   const { locale } = useLocale();
   const { login } = useAuth();
@@ -53,11 +58,18 @@ export default function LoginPage() {
     <div className="shell section">
       <div className="auth-layout">
         <div className="auth-visual">
-          <img src="/media/prayer.jpg" alt={t(locale, 'ركن صلاة في بيت هادئ', 'A quiet prayer corner at home')} />
+          <img
+            src="/media/prayer.jpg"
+            alt={t(locale, 'ركن صلاة في بيت هادئ', 'A quiet prayer corner at home')}
+          />
         </div>
         <div className="form auth-card">
-          <div className="kicker">{t(locale, 'المملكة العربية السعودية', 'Kingdom of Saudi Arabia')}</div>
-          <h1 className="page-title">{t(locale, 'الدخول برقم الجوال', 'Sign in with your phone')}</h1>
+          <div className="kicker">
+            {t(locale, 'المملكة العربية السعودية', 'Kingdom of Saudi Arabia')}
+          </div>
+          <h1 className="page-title">
+            {t(locale, 'الدخول برقم الجوال', 'Sign in with your phone')}
+          </h1>
           <p className="lede">
             {t(
               locale,
@@ -65,6 +77,19 @@ export default function LoginPage() {
               'Enter your number in +966 format, then the verification code you receive.',
             )}
           </p>
+          <div
+            className="muted"
+            style={{ marginBottom: 16, fontSize: '0.92rem', lineHeight: 1.55 }}
+          >
+            <strong>{t(locale, 'حساب تجريبي مشترك', 'Shared demo account')}</strong>
+            <p style={{ margin: '8px 0 0' }}>
+              {t(
+                locale,
+                `مشتري تجريبي فقط: ${SHARED_DEMO_BUYER.phone} · الرمز ${SHARED_DEMO_BUYER.otp}. لا يمكنه التقديم كبائع.`,
+                `Buyer demo only: ${SHARED_DEMO_BUYER.phone} · code ${SHARED_DEMO_BUYER.otp}. It cannot apply to sell.`,
+              )}
+            </p>
+          </div>
           <form onSubmit={sent ? verify : requestOtp}>
             <Field label={t(locale, 'رقم الجوال', 'Phone')}>
               <input

@@ -34,7 +34,11 @@ export default function AdminProductsPage() {
       <PageHeader
         kicker={t(locale, 'الإدارة', 'Admin')}
         title={t(locale, 'مراجعة المنتجات', 'Product moderation')}
-        lede={t(locale, 'القطعة لا تظهر في المتجر قبل الاعتماد.', 'A piece does not appear in the shop until it is approved.')}
+        lede={t(
+          locale,
+          'القطعة لا تظهر في المتجر قبل الاعتماد.',
+          'A piece does not appear in the shop until it is approved.',
+        )}
       />
       <div className="section" style={{ paddingTop: 0 }}>
         <DashNav
@@ -48,16 +52,24 @@ export default function AdminProductsPage() {
         />
         {error ? <StatusMessage error={error} /> : null}
         {!error && products.length === 0 ? (
-          <StatusMessage empty={t(locale, 'لا توجد منتجات بانتظار المراجعة.', 'No products waiting for review.')} />
+          <StatusMessage
+            empty={t(locale, 'لا توجد منتجات بانتظار المراجعة.', 'No products waiting for review.')}
+          />
         ) : null}
         {products.map((product) => (
           <article className="queue-item" key={product.id}>
-            <div className="kicker">{t(locale, product.storefront?.nameAr, product.storefront?.nameEn)}</div>
+            <div className="kicker">
+              {t(locale, product.storefront?.nameAr, product.storefront?.nameEn)}
+            </div>
             <strong>{t(locale, product.titleAr, product.titleEn)}</strong>
             <p className="muted">{t(locale, product.descriptionAr, product.descriptionEn)}</p>
             <div className="price">{formatSar(product.minPriceHalalas, locale)}</div>
             <div className="queue-actions">
-              <button className="primary-btn" type="button" onClick={() => moderate(product.id, 'LIVE')}>
+              <button
+                className="primary-btn"
+                type="button"
+                onClick={() => moderate(product.id, 'LIVE')}
+              >
                 {t(locale, 'اعتماد', 'Approve')}
               </button>
               {confirm === product.id ? (

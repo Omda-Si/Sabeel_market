@@ -63,8 +63,18 @@ export default function HomePage() {
             </p>
             <Link href="/products" className="hero-cta">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M6 7h15l-1.4 8.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.7L6 7Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-                <path d="M6 7 5.2 4H3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                <path
+                  d="M6 7h15l-1.4 8.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.7L6 7Z"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M6 7 5.2 4H3"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
                 <circle cx="10" cy="20" r="1.2" fill="currentColor" />
                 <circle cx="17" cy="20" r="1.2" fill="currentColor" />
               </svg>
@@ -96,21 +106,27 @@ export default function HomePage() {
             <span className="trust-icon">✓</span>
             <div>
               <strong>{t(locale, 'دفع آمن', 'Secure payment')}</strong>
-              <span>{t(locale, 'تأكيد فوري بعد الدفع.', 'Instant confirmation after payment.')}</span>
+              <span>
+                {t(locale, 'تأكيد فوري بعد الدفع.', 'Instant confirmation after payment.')}
+              </span>
             </div>
           </article>
           <article>
             <span className="trust-icon">↗</span>
             <div>
               <strong>{t(locale, 'شحن من الصانعة', 'Ships from maker')}</strong>
-              <span>{t(locale, 'كل صانعة تجهّز شحنتها.', 'Each maker prepares their shipment.')}</span>
+              <span>
+                {t(locale, 'كل صانعة تجهّز شحنتها.', 'Each maker prepares their shipment.')}
+              </span>
             </div>
           </article>
           <article>
             <span className="trust-icon">﷼</span>
             <div>
               <strong>{t(locale, 'سعر شامل الضريبة', 'VAT-inclusive price')}</strong>
-              <span>{t(locale, 'ما تراه هو سعر القطعة.', 'The listed price is the piece price.')}</span>
+              <span>
+                {t(locale, 'ما تراه هو سعر القطعة.', 'The listed price is the piece price.')}
+              </span>
             </div>
           </article>
           <article>
@@ -157,7 +173,9 @@ export default function HomePage() {
           <Link href="/products">{t(locale, 'المتجر', 'See all')}</Link>
         </div>
         {!error && products && products.length === 0 ? (
-          <StatusMessage empty={t(locale, 'لا توجد منتجات معروضة حالياً.', 'No products are listed yet.')} />
+          <StatusMessage
+            empty={t(locale, 'لا توجد منتجات معروضة حالياً.', 'No products are listed yet.')}
+          />
         ) : (
           <div data-testid="home-products">
             <ProductMarquee products={products} />
@@ -207,12 +225,28 @@ export default function HomePage() {
                 <strong>{t(locale, cause.labelAr, cause.labelEn)}</strong>
                 <p className="muted">
                   {cause.slug === 'support-widows'
-                    ? t(locale, 'عمل أسري يفتح باب الرزق للأرامل في الحي.', 'Family work that opens a livelihood for widows nearby.')
+                    ? t(
+                        locale,
+                        'عمل أسري يفتح باب الرزق للأرامل في الحي.',
+                        'Family work that opens a livelihood for widows nearby.',
+                      )
                     : cause.slug === 'support-disability'
-                      ? t(locale, 'ورش دامجة تصنع هدايا وقطعاً فنية.', 'Inclusive workshops making gifts and art pieces.')
+                      ? t(
+                          locale,
+                          'ورش دامجة تصنع هدايا وقطعاً فنية.',
+                          'Inclusive workshops making gifts and art pieces.',
+                        )
                       : cause.slug === 'support-orphans'
-                        ? t(locale, 'مشتريات تعود إلى رعاية الأيتام وتعليمهم.', 'Purchases that return to the care and education of orphans.')
-                        : t(locale, 'حرفة بيتية تدعم حلقات تعليم الأطفال.', 'Home craft that supports children’s study circles.')}
+                        ? t(
+                            locale,
+                            'مشتريات تعود إلى رعاية الأيتام وتعليمهم.',
+                            'Purchases that return to the care and education of orphans.',
+                          )
+                        : t(
+                            locale,
+                            'حرفة بيتية تدعم حلقات تعليم الأطفال.',
+                            'Home craft that supports children’s study circles.',
+                          )}
                 </p>
               </div>
             </Link>

@@ -1,4 +1,5 @@
 import express from 'express';
+import path from 'node:path';
 import cors from 'cors';
 import helmet from 'helmet';
 import pinoHttp from 'pino-http';
@@ -9,6 +10,7 @@ import { prisma } from './lib/db.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { openApiSpec } from './docs/openapi.js';
+import { contentTypeForUploadKey } from './providers/storage/index.js';
 import { authRouter } from './modules/auth/routes.js';
 import { usersRouter } from './modules/users/routes.js';
 import { catalogRouter } from './modules/catalog/routes.js';
@@ -23,6 +25,7 @@ import { uploadsRouter } from './modules/uploads/routes.js';
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
   app.use(
     helmet({
       contentSecurityPolicy: env.isProd ? undefined : false,
@@ -37,8 +40,18 @@ export function createApp() {
           return;
         }
         const allowed = env.corsOrigin.split(',').map((value) => value.trim());
+        if (allowed.includes('*') || allowed.includes(origin)) {
+          callback(null, true);
+          return;
+        }
         const local = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
-        callback(null, allowed.includes(origin) || local);
+        let hosted = false;
+        try {
+          hosted = /\.apps\.grok\.bot$/i.test(new URL(origin).hostname);
+        } catch {
+          hosted = false;
+        }
+        callback(null, local || hosted);
       },
       credentials: true,
     }),
@@ -54,15 +67,47 @@ export function createApp() {
   app.use(pinoHttp({ logger, autoLogging: !env.isTest }));
   app.use(apiLimiter);
 
-  app.get('/health', async (_req, res) => {
+  async function health(_req, res) {
     await prisma.$queryRaw`SELECT 1`;
     res.json({ ok: true, service: 'sabeel-api' });
+  }
+
+  app.get('/health', health);
+  app.get('/api/v1/health', health);
+
+  if (!env.isProd) {
+    app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
+    app.get('/docs.json', (_req, res) => res.json(openApiSpec));
+  }
+
+  app.use('/uploads', (req, res) => {
+    if (req.path === '/documents' || req.path.startsWith('/documents/')) {
+      res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found' } });
+      return;
+    }
+    if (!/\.(jpe?g|png|webp)$/i.test(req.path)) {
+      res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found' } });
+      return;
+    }
+
+    const relative = decodeURIComponent(req.path.replace(/^\/+/, ''));
+    const root = path.resolve(env.storageLocalDir);
+    const absolute = path.resolve(root, relative);
+    if (absolute !== root && !absolute.startsWith(`${root}${path.sep}`)) {
+      res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found' } });
+      return;
+    }
+
+    const mime = contentTypeForUploadKey(absolute);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "default-src 'none'");
+    if (mime) res.type(mime);
+    res.sendFile(absolute, (error) => {
+      if (error) {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found' } });
+      }
+    });
   });
-
-  app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
-  app.get('/docs.json', (_req, res) => res.json(openApiSpec));
-
-  app.use('/uploads', express.static(env.storageLocalDir));
 
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/users', usersRouter);

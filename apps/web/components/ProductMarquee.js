@@ -28,7 +28,11 @@ export function ProductMarquee({ products }) {
         tweenRef.current = null;
       };
     },
-    { scope: root, dependencies: [products?.map((product) => product.id).join(',') || ''], revertOnUpdate: true },
+    {
+      scope: root,
+      dependencies: [products?.map((product) => product.id).join(',') || ''],
+      revertOnUpdate: true,
+    },
   );
 
   function pause() {

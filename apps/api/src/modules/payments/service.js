@@ -1,5 +1,7 @@
+import { env } from '../../config/env.js';
 import { prisma } from '../../lib/db.js';
-import { badRequest, notFound } from '../../lib/errors.js';
+import { badRequest, forbidden, notFound } from '../../lib/errors.js';
+import { timingSafeEqual } from '../../lib/crypto.js';
 import { getPaymentProvider } from '../../providers/payments/index.js';
 import { getShippingProvider } from '../../providers/shipping/index.js';
 import { enqueue } from '../../jobs/queue.js';
@@ -97,11 +99,15 @@ export async function markPaymentPaid({ payment, providerPayload }) {
 
 export async function handleProviderWebhook({ headers, body, rawBody }) {
   const provider = getPaymentProvider();
+  const webhookSecret = env.moyasarWebhookSecret;
+  if (!webhookSecret) throw badRequest('Webhook secret is not configured');
+
+  const incomingSecret = headers['x-webhook-secret'] || body?.secret_token || '';
+  if (!incomingSecret) throw badRequest('Webhook signature missing');
+
   const verified =
     provider.name === 'mock'
-      ? headers['x-webhook-secret'] ===
-          (process.env.MOYASAR_WEBHOOK_SECRET || 'dev-webhook-secret') ||
-        body?.secret_token === (process.env.MOYASAR_WEBHOOK_SECRET || 'dev-webhook-secret')
+      ? timingSafeEqual(String(incomingSecret), webhookSecret)
       : provider.verifyWebhook({ body, headers, rawBody });
 
   if (!verified) throw badRequest('Invalid webhook signature');
@@ -137,15 +143,42 @@ export async function handleProviderWebhook({ headers, body, rawBody }) {
   }
 
   try {
-    const payment = await prisma.payment.findFirst({
-      where: {
-        OR: [{ providerRef: parsed.paymentRef }, { id: body.paymentId }],
-      },
-    });
-    if (!payment) throw notFound('Payment not found');
+    if (!parsed.paymentRef && !body.paymentId) {
+      throw badRequest('Webhook payment reference missing');
+    }
 
-    if (parsed.amountHalalas && parsed.amountHalalas !== payment.amountHalalas) {
+    const payment = parsed.paymentRef
+      ? await prisma.payment.findFirst({
+          where: { providerRef: String(parsed.paymentRef), provider: provider.name },
+          include: { order: true },
+        })
+      : await prisma.payment.findFirst({
+          where: { id: String(body.paymentId), provider: provider.name },
+          include: { order: true },
+        });
+    if (!payment) throw notFound('Payment not found');
+    if (body.paymentId && String(body.paymentId) !== payment.id) {
+      throw badRequest('Webhook payment does not match');
+    }
+    if (
+      parsed.paymentRef &&
+      payment.providerRef &&
+      String(parsed.paymentRef) !== payment.providerRef
+    ) {
+      throw badRequest('Webhook payment does not match');
+    }
+
+    const amountHalalas = Number(parsed.amountHalalas);
+    if (!Number.isInteger(amountHalalas) || amountHalalas !== payment.amountHalalas) {
       throw badRequest('Webhook amount does not match payment');
+    }
+
+    const currency = String(parsed.currency || '')
+      .trim()
+      .toUpperCase();
+    const orderCurrency = String(payment.order?.currency || 'SAR').toUpperCase();
+    if (!currency || currency !== orderCurrency) {
+      throw badRequest('Webhook currency does not match order');
     }
 
     if (parsed.status === 'PAID' || parsed.status === 'paid') {
@@ -194,9 +227,16 @@ export async function markPaymentFailed({ payment, providerPayload }) {
   });
 }
 
-export async function completeMockPayment(paymentId) {
-  const payment = await prisma.payment.findUnique({ where: { id: paymentId } });
+export async function completeMockPayment(paymentId, user) {
+  if (!user) throw forbidden('Sign in to complete this payment');
+  const payment = await prisma.payment.findUnique({
+    where: { id: paymentId },
+    include: { order: true },
+  });
   if (!payment) throw notFound('Payment not found');
+  if (payment.order.buyerId !== user.id && !user.roles?.includes('ADMIN')) {
+    throw forbidden('This payment does not belong to the current user');
+  }
   if (payment.provider !== 'mock')
     throw badRequest('Mock completion is only for the mock provider');
   return markPaymentPaid({ payment, providerPayload: { source: 'mock-complete' } });

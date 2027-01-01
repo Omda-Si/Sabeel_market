@@ -51,7 +51,8 @@ export default function ProductDetailPage() {
     api(`/api/v1/products/${slug}`)
       .then((data) => {
         setProduct(data.product);
-        const first = data.product.variants?.find((variant) => variant.isDefault) || data.product.variants?.[0];
+        const first =
+          data.product.variants?.find((variant) => variant.isDefault) || data.product.variants?.[0];
         setVariantId(first?.id || '');
       })
       .catch((err) => setError(err));
@@ -99,7 +100,10 @@ export default function ProductDetailPage() {
       <div>
         <div className="detail-media gallery-main">
           {current?.url ? (
-            <img src={current.url} alt={t(locale, current.altAr || product.titleAr, current.altEn || product.titleEn)} />
+            <img
+              src={current.url}
+              alt={t(locale, current.altAr || product.titleAr, current.altEn || product.titleEn)}
+            />
           ) : null}
         </div>
         {images.length > 1 ? (
@@ -123,10 +127,14 @@ export default function ProductDetailPage() {
         </Link>
         <h1 className="page-title">{t(locale, product.titleAr, product.titleEn)}</h1>
         <div className="price-line">
-          <div className="price">{formatSar(variant?.priceHalalas || product.minPriceHalalas, locale)}</div>
+          <div className="price">
+            {formatSar(variant?.priceHalalas || product.minPriceHalalas, locale)}
+          </div>
           <span className="lime-badge">{t(locale, 'شامل الضريبة', 'VAT included')}</span>
         </div>
-        <p className="muted">{t(locale, 'السعر شامل ضريبة القيمة المضافة.', 'Price includes VAT.')}</p>
+        <p className="muted">
+          {t(locale, 'السعر شامل ضريبة القيمة المضافة.', 'Price includes VAT.')}
+        </p>
         <p>{t(locale, product.descriptionAr, product.descriptionEn)}</p>
         {product.variants?.length > 1 ? (
           <div className="option-row" role="group" aria-label={t(locale, 'الخيارات', 'Options')}>
@@ -153,7 +161,9 @@ export default function ProductDetailPage() {
         </div>
         <div className="info-stack">
           <div className="info-row">
-            <span>{soldOut ? t(locale, 'غير متوفر', 'Sold out') : t(locale, 'متوفر', 'In stock')}</span>
+            <span>
+              {soldOut ? t(locale, 'غير متوفر', 'Sold out') : t(locale, 'متوفر', 'In stock')}
+            </span>
             <span className="muted">
               {t(locale, product.storefront.nameAr, product.storefront.nameEn)}
             </span>
@@ -161,7 +171,9 @@ export default function ProductDetailPage() {
           <div className="info-row">
             <span>{t(locale, 'الأثر', 'Cause')}</span>
             <span className="muted">
-              {product.cause ? t(locale, product.cause.labelAr, product.cause.labelEn) : t(locale, 'سوق سبيل', 'Sabeel Market')}
+              {product.cause
+                ? t(locale, product.cause.labelAr, product.cause.labelEn)
+                : t(locale, 'سوق سبيل', 'Sabeel Market')}
             </span>
           </div>
         </div>
@@ -172,7 +184,11 @@ export default function ProductDetailPage() {
         </div>
         <div className="buy-box">
           <div className="qty-stepper">
-            <button type="button" onClick={() => setQuantity((value) => Math.max(1, value - 1))} aria-label={t(locale, 'إنقاص الكمية', 'Decrease quantity')}>
+            <button
+              type="button"
+              onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+              aria-label={t(locale, 'إنقاص الكمية', 'Decrease quantity')}
+            >
               −
             </button>
             <span>{quantity}</span>
@@ -194,17 +210,37 @@ export default function ProductDetailPage() {
             </p>
           ) : null}
           <div className="buy-actions">
-            <button className="btn btn-secondary" type="button" onClick={() => addToCart('/checkout')} disabled={busy || soldOut}>
+            <button
+              className="btn btn-secondary"
+              type="button"
+              onClick={() => addToCart('/checkout')}
+              disabled={busy || soldOut}
+            >
               {soldOut ? t(locale, 'غير متوفر', 'Sold out') : t(locale, 'اشترِ الآن', 'Buy now')}
             </button>
-            <button className="primary-btn" type="button" onClick={() => addToCart()} disabled={busy || soldOut}>
-              {soldOut ? t(locale, 'غير متوفر', 'Sold out') : t(locale, 'أضف إلى السلة', 'Add to cart')}
+            <button
+              className="primary-btn"
+              type="button"
+              onClick={() => addToCart()}
+              disabled={busy || soldOut}
+            >
+              {soldOut
+                ? t(locale, 'غير متوفر', 'Sold out')
+                : t(locale, 'أضف إلى السلة', 'Add to cart')}
             </button>
           </div>
         </div>
         <div className="sticky-buy">
-          <button className="primary-btn" type="button" onClick={() => addToCart()} disabled={busy || soldOut} style={{ width: '100%' }}>
-            {soldOut ? t(locale, 'غير متوفر', 'Sold out') : t(locale, 'أضف إلى السلة', 'Add to cart')}
+          <button
+            className="primary-btn"
+            type="button"
+            onClick={() => addToCart()}
+            disabled={busy || soldOut}
+            style={{ width: '100%' }}
+          >
+            {soldOut
+              ? t(locale, 'غير متوفر', 'Sold out')
+              : t(locale, 'أضف إلى السلة', 'Add to cart')}
           </button>
         </div>
         <p style={{ marginTop: 24 }}>

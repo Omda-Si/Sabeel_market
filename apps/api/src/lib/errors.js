@@ -26,3 +26,7 @@ export function badRequest(message, details) {
 export function conflict(message) {
   return new AppError(409, 'CONFLICT', message);
 }
+
+export function paymentsUnavailable(message = 'Online payment is coming soon') {
+  return new AppError(503, 'PAYMENTS_UNAVAILABLE', message);
+}

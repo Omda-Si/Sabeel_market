@@ -51,6 +51,7 @@ describe('cart, checkout, split and commission', () => {
 
     const paid = await request(app)
       .post('/api/v1/payments/mock/complete')
+      .set('Authorization', `Bearer ${buyer.accessToken}`)
       .send({ paymentId: checkout.body.payment.id });
     expect(paid.status).toBe(200);
 
