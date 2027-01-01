@@ -39,19 +39,16 @@ export function createApp() {
           callback(null, true);
           return;
         }
-        const allowed = env.corsOrigin.split(',').map((value) => value.trim());
-        if (allowed.includes('*') || allowed.includes(origin)) {
+        const allowed = env.corsOrigin
+          .split(',')
+          .map((value) => value.trim())
+          .filter(Boolean);
+        if (allowed.includes(origin)) {
           callback(null, true);
           return;
         }
         const local = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
-        let hosted = false;
-        try {
-          hosted = /\.apps\.grok\.bot$/i.test(new URL(origin).hostname);
-        } catch {
-          hosted = false;
-        }
-        callback(null, local || hosted);
+        callback(null, local);
       },
       credentials: true,
     }),

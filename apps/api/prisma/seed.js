@@ -58,7 +58,7 @@ async function main() {
   });
   const buyer = await upsertUser({
     phone: '+966500000002',
-    name: hosted ? 'Shared demo buyer' : 'نورة المشتري',
+    name: hosted ? 'Demo buyer' : 'نورة المشتري',
     roles: ['BUYER'],
   });
   const familyUser = await upsertUser({

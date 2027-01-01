@@ -28,9 +28,12 @@ export const moyasarPaymentProvider = {
     });
     if (!response.ok) {
       const text = await response.text();
-      throw new AppError(502, 'PAYMENT_PROVIDER_ERROR', 'Moyasar invoice creation failed', {
-        text,
-      });
+      throw new AppError(
+        502,
+        'PAYMENT_PROVIDER_ERROR',
+        'Moyasar invoice creation failed',
+        env.isProd ? undefined : { text },
+      );
     }
     const invoice = await response.json();
     return {

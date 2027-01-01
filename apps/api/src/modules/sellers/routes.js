@@ -39,7 +39,7 @@ sellersRouter.post(
   validate({ body: applySchema }),
   asyncHandler(async (req, res) => {
     if (isDemoBuyerPhone(req.user.phone)) {
-      throw forbidden('The shared demo buyer account cannot apply to sell');
+      throw forbidden('The demo buyer account cannot apply to sell');
     }
     const existing = await prisma.seller.findUnique({ where: { ownerUserId: req.user.id } });
     if (existing) throw conflict('Seller application already exists');

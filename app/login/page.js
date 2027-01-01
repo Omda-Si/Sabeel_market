@@ -81,12 +81,12 @@ export default function LoginPage() {
             className="muted"
             style={{ marginBottom: 16, fontSize: '0.92rem', lineHeight: 1.55 }}
           >
-            <strong>{t(locale, 'حساب تجريبي مشترك', 'Shared demo account')}</strong>
+            <strong>{t(locale, 'حساب تجريبي', 'Demo account')}</strong>
             <p style={{ margin: '8px 0 0' }}>
               {t(
                 locale,
-                `مشتري تجريبي فقط: ${SHARED_DEMO_BUYER.phone} · الرمز ${SHARED_DEMO_BUYER.otp}. لا يمكنه التقديم كبائع.`,
-                `Buyer demo only: ${SHARED_DEMO_BUYER.phone} · code ${SHARED_DEMO_BUYER.otp}. It cannot apply to sell.`,
+                `جرّب المشتري: ${SHARED_DEMO_BUYER.phone} · الرمز ${SHARED_DEMO_BUYER.otp}. كل دخول تجريبي منفصل، ولا يمكن التقديم كبائع.`,
+                `Try the buyer: ${SHARED_DEMO_BUYER.phone} · code ${SHARED_DEMO_BUYER.otp}. Each demo sign-in is separate, and it cannot apply to sell.`,
               )}
             </p>
           </div>
