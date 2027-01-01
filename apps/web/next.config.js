@@ -26,6 +26,13 @@ const nextConfig = {
     'jsonwebtoken',
     'uuid',
   ],
+  outputFileTracingIncludes: {
+    '/api/**/*': [
+      './node_modules/.prisma/**/*',
+      './node_modules/@prisma/**/*',
+      './apps/api/prisma/**/*',
+    ],
+  },
   async rewrites() {
     // Hosted/production: serve Express in-process via pages/api (no private hostname).
     if (embedApi) {

@@ -14,13 +14,28 @@ export const config = {
 };
 
 export default async function handler(req, res) {
-  req.url = remapApiRequestUrl(req.url);
+  try {
+    req.url = remapApiRequestUrl(req.url);
 
-  if (!shouldEmbedApi()) {
-    proxyToApi(req, res);
-    return;
+    if (!shouldEmbedApi()) {
+      proxyToApi(req, res);
+      return;
+    }
+
+    const app = await getExpressApp();
+    app(req, res);
+  } catch (error) {
+    console.error('hosted api handler failed', error);
+    if (res.headersSent) return;
+    res.statusCode = 500;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(
+      JSON.stringify({
+        error: {
+          code: 'API_BOOT_FAILED',
+          message: error?.message || 'API failed to start',
+        },
+      }),
+    );
   }
-
-  const app = await getExpressApp();
-  app(req, res);
 }
